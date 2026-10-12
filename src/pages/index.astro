@@ -1,0 +1,62 @@
+---
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/400-italic.css';
+import '../styles/global.css';
+import { getCollection, render } from 'astro:content';
+
+// ring order = file order (see src/content.config.ts)
+const stops = await Promise.all(
+  (await getCollection('stops'))
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .map(async stop => ({ ...stop.data, id: stop.id, Content: (await render(stop)).Content })),
+);
+// progressive blur: each layer twice as strong, one band nearer the edge
+const layers = [1, 2, 4, 8, 16].map((blur, i) => `--b:${blur}px;--s:${((i * 100) / 6).toFixed(2)}%`);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <title>Lorem Ipsum</title>
+    <meta name="description" content="Lorem ipsum dolor sit amet." />
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <h1 class="sr">Lorem Ipsum</h1>
+
+    <div class="wheel">
+      <canvas aria-hidden="true"></canvas>
+      <nav class="labels" aria-label="Index"></nav>
+    </div>
+
+    <main>
+      <div class="content">
+        {stops.map(({ id, title, kind, meta, media, Content }) => (
+          <article id={id} data-kind={kind} data-name={title} data-meta={meta}>
+            {media && <div class="media">Image</div>}
+            {kind === 'item' && <p class="meta-line">{meta}</p>}
+            <h2>{title}</h2>
+            <Content />
+          </article>
+        ))}
+      </div>
+    </main>
+
+    {['top', 'bottom'].map(side => (
+      <div class={`edge ${side}`} aria-hidden="true">
+        {layers.map(style => <i style={style} />)}
+      </div>
+    ))}
+
+    <div class="dock">
+      <button type="button" data-back>← Index</button>
+      <button type="button" data-sound aria-pressed="true">Sound on</button>
+    </div>
+
+    <script>
+      import '../scripts/wheel';
+    </script>
+  </body>
+</html>
