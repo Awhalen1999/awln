@@ -43,46 +43,24 @@ const stops = await Promise.all(
 
     <main>
       <div class="content">
-        {stops.map(({ id, title, kind, meta, media, Content }) => (
-          <article id={id} data-kind={kind} data-name={title} data-meta={meta}>
+        {stops.map(({ id, title, kind, meta, media, heading, photo, tagline, Content }) => (
+          <article id={id.replace(/^\d+-\d+-/, '')} data-kind={kind} data-name={title} data-meta={meta}> {/* #tools, from 01-01-tools.md */}
             {media && <div class="media">Image</div>}
-            {kind === 'item' && <p class="meta-line">{meta}</p>}
-            <h2>{title}</h2>
+            {photo && <img class="photo" src={photo.src} width="32" height="32" alt="" />} {/* the heading under it names it */}
+            <header>
+              {meta && <p class="meta-line">{meta}</p>}
+              <h2>{heading ?? title}</h2>
+              {tagline && <p set:html={tagline} />}
+            </header>
             <Content />
           </article>
         ))}
       </div>
     </main>
 
-    {['top', 'bottom'].map(side => <div class={`edge ${side}`} aria-hidden="true" />)}
+    <div class="preview" aria-hidden="true"><img alt="" /><video muted loop playsinline preload="none"></video></div>
 
     <div class="corner">
-      <div class="when">
-        <span class="dot" role="img"></span>
-        <button type="button" aria-expanded="false" aria-controls="clock" aria-label="My local time">
-          <span data-date>—</span>
-          <svg class="mini" viewBox="-10 -10 20 20" aria-hidden="true">
-            <line class="h" y2="-7" /><line class="m" y2="-9" /><line class="s" y2="-10" /><circle class="pin" r="1.5" />
-          </svg>
-        </button>
-        <div class="card" id="clock">
-          <p class="day" data-date>—</p>
-          <svg class="face" viewBox="-60 -60 120 120" aria-hidden="true">
-            <circle class="rim" r="59.25" />
-            <line class="h" y1="-2" y2="-32" /><line class="m" y1="-2" y2="-44" /><line class="s" y1="12" y2="-50" /><circle class="pin" r="3" />
-          </svg>
-          <div class="readout">
-            <p class="time" data-time>—</p>
-            <p class="period" data-period>—</p>
-          </div>
-        </div>
-        <svg class="sr" aria-hidden="true">
-          <filter id="lens" color-interpolation-filters="sRGB">
-            <feImage x="0" y="0" preserveAspectRatio="none" result="map" />
-            <feDisplacementMap in="SourceGraphic" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
-        </svg>
-      </div>
       <button type="button" data-sound aria-pressed="true" aria-label="Sound">
         <svg class="meter" viewBox="0 0 22 22" aria-hidden="true"></svg>
       </button>
@@ -99,7 +77,7 @@ const stops = await Promise.all(
 
     <script>
       import '../scripts/wheel';
-      import '../scripts/clock';
+      import '../scripts/preview';
     </script>
   </body>
 </html>

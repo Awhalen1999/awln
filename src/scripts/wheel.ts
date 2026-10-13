@@ -437,12 +437,20 @@ themeBtn.addEventListener('click', () => {
 syncTheme();
 
 document.querySelector('[data-back]')!.addEventListener('click', zoomOut);
+// a link in a page to another page (#tools) turns the wheel there, like the pager does
+document.addEventListener('click', e => {
+  const href = (e.target as Element).closest('a')?.getAttribute('href');
+  const i = href?.startsWith('#') ? stops.findIndex(st => st.el.id === href.slice(1)) : -1;
+  if (i < 0) return;
+  e.preventDefault();
+  goTo(i);
+});
 addEventListener('pointerdown', () => click.unlock(), true);
 addEventListener('keydown', () => click.unlock(), true);
 
 // ---------- start ----------
 // reading: as the page scrolls up over the dial, --read runs 0 → 1 across a quarter screen, and CSS rolls the
-// wheel back and fades the top edge in. Scroll never touches the canvas.
+// wheel back. Scroll never touches the canvas.
 const read = () => root.style.setProperty('--read', zoomed() ? Math.min(scrollY / (0.25 * vh), 1).toFixed(3) : '0');
 addEventListener('scroll', read, { passive: true });
 history.scrollRestoration = 'manual'; // every visit starts on the dial
