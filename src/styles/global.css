@@ -95,6 +95,14 @@ article li { padding: 9px 0; border-bottom: 1px solid var(--hair); }
 .is-zoomed .edge.bottom { opacity: 1; transition: opacity .4s .5s; }
 /* .edge.top fades in from the wheel script, as the page scrolls under the dial */
 
+/* ---------- logo: the signature, written on load ---------- */
+/* Traced from a photo: the ink outline is a mask; behind it the pen retraces each stroke in writing order (--d delay,
+   --t duration), split at sharp turns so it eases into every turn like a hand does. Each piece is clipped to the ink it laid down. */
+.logo { position: fixed; top: 18px; left: 20px; z-index: 3; width: 112px; height: auto; color: var(--ink); pointer-events: none; }
+/* hidden until its turn: a stroke that hasn't started would still show its round cap as a dot */
+.logo .pen path { visibility: hidden; stroke-dasharray: 1; animation: write var(--t) var(--d) cubic-bezier(.45, 0, .55, 1) forwards; }
+@keyframes write { from { stroke-dashoffset: 1; visibility: visible; } to { stroke-dashoffset: 0; visibility: visible; } }
+
 /* ---------- dock: a liquid-glass pill ---------- */
 .dock {
   position: fixed; left: 50%; bottom: 20px; translate: -50% 0; z-index: 3;
@@ -119,4 +127,5 @@ article li { padding: 9px 0; border-bottom: 1px solid var(--hair); }
 
 @media (prefers-reduced-motion: reduce) {
   .content, article, .label { filter: none !important; transition-delay: 0s !important; }
+  .logo .pen path { animation: none; visibility: visible; }
 }
