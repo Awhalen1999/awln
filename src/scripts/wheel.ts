@@ -1,7 +1,8 @@
 // The wheel: a ring of ticks you drag, fling or scroll; clicking a label zooms the camera onto the
 // ring and the page for that stop focuses in underneath. Ticks are drawn on a canvas, labels and
 // pages are real DOM. Everything is driven by one requestAnimationFrame loop that sleeps when idle.
-import { createClick } from './click';
+import { createClick, type Kind } from './click';
+import { createMeter } from './meter';
 
 const TAU = Math.PI * 2;
 const TICKS = 120; // one tick every 3°
@@ -53,12 +54,16 @@ const stops: Stop[] = articles.map((el, i) => {
 });
 const stopAt = new Map(stops.map(s => [s.tick, s]));
 
-// colours come from the CSS tokens
+// colours come from the CSS tokens, re-read when the theme flips
 const css = getComputedStyle(root);
-const ink = css.getPropertyValue('--ink').trim();
-const tickRgb = css.getPropertyValue('--tick').trim();
-const tickIn = css.getPropertyValue('--tick-in').trim();
-const tickOut = css.getPropertyValue('--tick-out').trim();
+let ink = '', tickRgb = '', tickIn = '', tickOut = '';
+function readColors() {
+  ink = css.getPropertyValue('--ink').trim();
+  tickRgb = css.getPropertyValue('--tick').trim();
+  tickIn = css.getPropertyValue('--tick-in').trim();
+  tickOut = css.getPropertyValue('--tick-out').trim();
+}
+readColors();
 
 // ---------- state ----------
 const s = {
@@ -74,7 +79,7 @@ let vw = 0, vh = 0, dpr = 1, u = 1;
 
 function geometry(z: number) {
   const R0 = 185 * u, R1 = Math.max(1132 * u, vw * 0.62);
-  const cy0 = vh / 2 - 24 * u; // overview: lifted a touch so the bottom label clears the dock
+  const cy0 = vh / 2;          // overview: centred
   const cy1 = 159 * u + R1;    // zoomed: the ring's inner edge sits 22% down the viewport
   return { cx: vw / 2, cy: cy0 + (cy1 - cy0) * z, R: R0 + (R1 - R0) * z };
 }
@@ -139,7 +144,7 @@ function crossings(prev: number, cur: number) {
     if (now - lastClick < 16) continue; // past ~60/s a fling becomes a soft ratchet, not a buzz
     lastClick = now;
     const ease = Math.max(0.45, Math.min(1, 1.2 - speed / 3000)); // fast spins tick softer
-    click.play(stopAt.has(k) ? 'detent' : 'tick', (stopAt.has(k) ? 0.1 : 0.06) * ease);
+    sound(stopAt.has(k) ? 'detent' : 'tick', (stopAt.has(k) ? 0.1 : 0.06) * ease);
   }
   spun = true;
 }
@@ -235,7 +240,7 @@ function frame(now: number) {
   if (dt > 0) omega += ((s.rot - prevRot) / dt - omega) * (1 - Math.exp(-dt / 0.05));
   crossings(prevRot, s.rot);
   prevRot = s.rot;
-  if (spun && !s.dragging && Math.abs(s.rotT - s.rot) * geometry(s.zf).R < 2) { spun = false; click.play('land', 0.1); }
+  if (spun && !s.dragging && Math.abs(s.rotT - s.rot) * geometry(s.zf).R < 2) { spun = false; sound('land', 0.1); }
   const done = settled();
   if (done) { s.zf = s.zs = s.zt; s.zv = 0; s.rot = s.rotT; s.vel = 0; s.glide = false; s.lean = s.leanV = omega = 0; }
   draw();
@@ -387,14 +392,31 @@ wheel.addEventListener('wheel', e => {
   }, 120);
 }, { passive: false });
 
-// ---------- dock ----------
+// ---------- corner: sound and theme ----------
 const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]')!;
-const syncSound = () => {
-  soundBtn.setAttribute('aria-pressed', String(click.on));
-  soundBtn.textContent = click.on ? 'Sound on' : 'Sound off';
-};
+const meter = createMeter(soundBtn.querySelector('svg')!, click.on, reduce);
+// every click that actually sounds also kicks the meter, harder for louder clicks
+function sound(kind: Kind, volume: number) { if (click.play(kind, volume)) meter.pluck(volume * 2400); }
+const syncSound = () => { soundBtn.setAttribute('aria-pressed', String(click.on)); meter.set(click.on); };
 soundBtn.addEventListener('click', () => { click.toggle(); syncSound(); });
 syncSound();
+
+const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+const syncTheme = () => {
+  themeBtn.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+  readColors();
+  themeColor.content = css.getPropertyValue('--bg').trim();
+};
+themeBtn.addEventListener('click', () => {
+  const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', theme); } catch {}
+  const flip = () => { root.dataset.theme = theme; syncTheme(); draw(); };
+  if (document.startViewTransition && !reduce.matches) document.startViewTransition(flip); // a soft crossfade
+  else flip();
+});
+syncTheme();
+
 document.querySelector('[data-back]')!.addEventListener('click', zoomOut);
 addEventListener('pointerdown', () => click.unlock(), true);
 addEventListener('keydown', () => click.unlock(), true);

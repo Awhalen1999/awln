@@ -2,7 +2,7 @@
 // Each click is ~1ms of noise ringing three narrow resonances of a small plastic part.
 // Heavier variants (item detents, landing) are the same click a little lower and longer.
 
-type Kind = 'tick' | 'detent' | 'land';
+export type Kind = 'tick' | 'detent' | 'land';
 
 const MODES: [freq: number, q: number, gain: number][] = [[2100, 16, 1], [3900, 12, 0.55], [6400, 9, 0.3]];
 const VARIANTS: Record<Kind, { pitch: number; heavier: number }> = {
@@ -65,14 +65,16 @@ export function createClick() {
       void Promise.all((Object.keys(VARIANTS) as Kind[]).map(async k => [k, await render(rate, VARIANTS[k])] as const))
         .then(pairs => { buffers = Object.fromEntries(pairs) as Record<Kind, AudioBuffer>; });
     },
+    // returns whether it actually sounded
     play(kind: Kind, volume: number) {
-      if (!on || !ctx || ctx.state !== 'running' || !buffers) return;
+      if (!on || !ctx || ctx.state !== 'running' || !buffers) return false;
       const src = ctx.createBufferSource();
       const gain = ctx.createGain();
       src.buffer = buffers[kind];
       gain.gain.value = volume;
       src.connect(gain).connect(ctx.destination);
       src.start();
+      return true;
     },
   };
 }

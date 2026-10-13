@@ -1,6 +1,6 @@
 ---
-import '@fontsource/dm-mono/400.css';
-import '@fontsource/dm-mono/400-italic.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/inter/wght-italic.css';
 import '../styles/global.css';
 import { getCollection, render } from 'astro:content';
 import Signature from '../assets/signature.svg';
@@ -20,13 +20,23 @@ const layers = [1, 2, 4, 8, 16].map((blur, i) => `--b:${blur}px;--s:${((i * 100)
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f4f1ea" />
+    <script is:inline>
+      // before first paint, so a dark-mode visitor never sees a flash of paper
+      {
+        let theme = null;
+        try { theme = localStorage.getItem('theme'); } catch {}
+        if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
     <title>Lorem Ipsum</title>
     <meta name="description" content="Lorem ipsum dolor sit amet." />
     <link rel="icon" href="/favicon.png" />
   </head>
   <body>
     <h1 class="sr">Lorem Ipsum</h1>
-    <Signature class="logo" role="img" aria-label="Alex Whalen" />
+    <button type="button" class="home" data-back aria-label="Alex Whalen, back to the index">
+      <Signature class="logo" aria-hidden="true" />
+    </button>
 
     <div class="wheel">
       <canvas aria-hidden="true"></canvas>
@@ -52,13 +62,50 @@ const layers = [1, 2, 4, 8, 16].map((blur, i) => `--b:${blur}px;--s:${((i * 100)
       </div>
     ))}
 
-    <div class="dock">
-      <button type="button" data-back>← Index</button>
-      <button type="button" data-sound aria-pressed="true">Sound on</button>
+    <div class="corner">
+      <div class="when">
+        <span class="dot" role="img"></span>
+        <button type="button" aria-expanded="false" aria-controls="clock" aria-label="My local time">
+          <span data-date>—</span>
+          <svg class="mini" viewBox="-10 -10 20 20" aria-hidden="true">
+            <line class="h" y2="-7" /><line class="m" y2="-9" /><line class="s" y2="-10" /><circle class="pin" r="1.5" />
+          </svg>
+        </button>
+        <div class="card" id="clock">
+          <p class="day" data-date>—</p>
+          <svg class="face" viewBox="-60 -60 120 120" aria-hidden="true">
+            <circle class="rim" r="59.25" />
+            <line class="h" y1="-2" y2="-32" /><line class="m" y1="-2" y2="-44" /><line class="s" y1="12" y2="-50" /><circle class="pin" r="3" />
+          </svg>
+          <div class="readout">
+            <p class="time" data-time>—</p>
+            <p class="period" data-period>—</p>
+          </div>
+        </div>
+        <svg class="sr" aria-hidden="true">
+          <filter id="lens" color-interpolation-filters="sRGB">
+            <feImage x="0" y="0" preserveAspectRatio="none" result="map" />
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+      </div>
+      <button type="button" data-sound aria-pressed="true" aria-label="Sound">
+        <svg class="meter" viewBox="0 0 22 22" aria-hidden="true"></svg>
+      </button>
+      <button type="button" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
+        <svg viewBox="-4 -4 32 32" aria-hidden="true">
+          <g class="sun">
+            {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <rect x="-0.85" y="-9.95" width="1.7" height="3.35" rx="0.85" transform={`translate(12 12) rotate(${a})`} />)}
+            <circle cx="12" cy="12" r="4.7" />
+          </g>
+          <g class="moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></g>
+        </svg>
+      </button>
     </div>
 
     <script>
       import '../scripts/wheel';
+      import '../scripts/clock';
     </script>
   </body>
 </html>

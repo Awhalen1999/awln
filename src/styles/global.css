@@ -1,21 +1,46 @@
-/* Warm paper, one near-black ink, monospace throughout. */
+/* Warm paper, one near-black ink; Inter for text, monospace for small tracked labels. */
 :root {
   --bg: #f4f1ea;
   --ink: #030712;     /* names, ticks, the needle */
-  --ink-2: #1f2937;   /* reading text */
+  --ink-2: #555;      /* reading text: grey, so links in full ink stand out (antfu.me) */
   --muted: #6b7280;   /* labels, meta */
   --hair: rgb(3 7 18 / .12);
   --tick: 3 7 18; --tick-in: .07; --tick-out: .32; /* minor ticks: rgb, then alpha at inner → outer end (read by the canvas) */
-  --mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --tiny: ui-monospace, SFMono-Regular, Menlo, monospace; /* small tracked labels */
   --col: min(620px, calc(100vw - 32px));
   --ease: cubic-bezier(.2, .8, .2, 1);
   --u: 1; /* viewport scale set by the wheel; 1 = the 966×720 reference */
+  --online: #2e8540; /* the "I'm around" dot, carried over from the old site */
+  --second: #ff3b30; --sun: #eab308; --moon: #718599; /* clock second hand, theme glyphs */
+  --surface: #eeeae2; /* raised things, a shade under the paper */
+  --glass: rgb(255 255 255 / .28); /* the clock card's tint */
+  /* glints on the rim (top-left bright, bottom-right softer), a faint inner glow, then the lift */
+  --card-shadow: inset 1px 1px 0 -.5px rgb(255 255 255 / .9), inset -1px -1px 0 -.5px rgb(255 255 255 / .7),
+    inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 0 14px rgb(255 255 255 / .25),
+    0 0 0 1px rgb(3 7 18 / .05), 0 6px 20px -4px rgb(0 0 0 / .1), 0 20px 40px -12px rgb(0 0 0 / .1);
   color-scheme: light;
 }
+/* Dark: the same two colours, swapped. Set before first paint by the inline script in <head>. */
+:root[data-theme="dark"] {
+  --bg: #030712;
+  --ink: #f4f1ea;
+  --ink-2: #bbb;
+  --muted: #9ca3af;
+  --hair: rgb(244 241 234 / .14);
+  --tick: 244 241 234; --tick-in: .08; --tick-out: .34;
+  --online: #4fb373;
+  --second: #ff453a; --sun: #e8c547; --moon: #f4f1ea;
+  --surface: #0c111c;
+  --glass: rgb(255 255 255 / .05);
+  --card-shadow: inset 1px 1px 0 -.5px rgb(255 255 255 / .35), inset -1px -1px 0 -.5px rgb(255 255 255 / .2),
+    inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 0 14px rgb(255 255 255 / .04),
+    0 6px 20px -4px rgb(0 0 0 / .5), 0 20px 40px -12px rgb(0 0 0 / .5);
+  color-scheme: dark;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; overscroll-behavior-x: none; /* no swipe-back mid-spin */ }
-body { font: 400 14px / 24px var(--mono); color: var(--ink-2); }
+html { background: var(--bg); color: var(--ink); overscroll-behavior-x: none; /* no swipe-back mid-spin */ }
+body { font: 400 16px / 28px var(--sans); color: var(--ink-2); }
 body:not(.is-zoomed) { overflow: hidden; }
 ::selection { background: var(--ink); color: var(--bg); }
 :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
@@ -27,7 +52,7 @@ body:not(.is-zoomed) { overflow: hidden; }
 .wheel canvas:active { cursor: grabbing; }
 .label {
   position: absolute; left: 0; top: 0; display: grid; justify-items: center;
-  font: 400 calc(12.5px * var(--u)) / 1.3 var(--mono); color: var(--ink);
+  font: 400 calc(12.5px * var(--u)) / 1.3 var(--sans); color: var(--ink);
   background: none; border: 0; padding: 2px 6px; border-radius: 3px; white-space: nowrap; cursor: pointer;
 }
 .label .meta { font: 400 calc(9px * var(--u)) / 1.5 var(--tiny); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
@@ -66,18 +91,18 @@ article[data-kind="section"]::before {
 }
 .media {
   display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; margin-bottom: 20px;
-  border-radius: 6px; background: rgb(3 7 18 / .03); outline: 1px solid var(--hair); outline-offset: -1px;
+  border-radius: 6px; background: color-mix(in srgb, var(--ink) 3%, transparent); outline: 1px solid var(--hair); outline-offset: -1px;
   font: 400 11px / 16px var(--tiny); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
 }
 .meta-line { margin-bottom: 6px; font: 400 11px / 16px var(--tiny); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-h2 { font: 400 18px / 28px var(--mono); color: var(--ink); margin-bottom: 14px; }
+h2 { font: 400 18px / 28px var(--sans); color: var(--ink); margin-bottom: 14px; }
 article p + p, article p + ul, article ul + p { margin-top: 14px; }
-article a { color: var(--ink); text-decoration: underline dashed var(--hair); text-underline-offset: 4px; transition: text-decoration-color .15s; }
-article a:hover { text-decoration-color: var(--ink); }
+article a { color: var(--ink); text-decoration: none; border-bottom: 1px solid rgb(125 125 125 / .3); transition: border-color .3s ease-in-out; }
+article a:hover { border-bottom-color: var(--ink-2); }
 article ul { list-style: none; border-top: 1px solid var(--hair); }
 article li { padding: 9px 0; border-bottom: 1px solid var(--hair); }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--hair); }
-.pager button { font: 400 13px / 20px var(--mono); color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; transition: color .15s; }
+.pager button { font: 400 13px / 20px var(--sans); color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; transition: color .15s; }
 .pager button:hover { color: var(--ink); }
 
 /* ---------- glass edges: progressive blur, stronger toward the edge, like content under an iOS bar ---------- */
@@ -98,34 +123,81 @@ article li { padding: 9px 0; border-bottom: 1px solid var(--hair); }
 /* ---------- logo: the signature, written on load ---------- */
 /* Traced from a photo: the ink outline is a mask; behind it the pen retraces each stroke in writing order (--d delay,
    --t duration), split at sharp turns so it eases into every turn like a hand does. Each piece is clipped to the ink it laid down. */
-.logo { position: fixed; top: 18px; left: 20px; z-index: 3; width: 112px; height: auto; color: var(--ink); pointer-events: none; }
+/* it's also the way home: clicking it from a page zooms back out to the index */
+.home { position: fixed; top: 18px; left: 20px; z-index: 3; display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+body:not(.is-zoomed) .home { cursor: default; } /* already home */
+.logo { display: block; width: 112px; height: auto; color: var(--ink); }
 /* hidden until its turn: a stroke that hasn't started would still show its round cap as a dot */
 .logo .pen path { visibility: hidden; stroke-dasharray: 1; animation: write var(--t) var(--d) cubic-bezier(.45, 0, .55, 1) forwards; }
 @keyframes write { from { stroke-dashoffset: 1; visibility: visible; } to { stroke-dashoffset: 0; visibility: visible; } }
 
-/* ---------- dock: a liquid-glass pill ---------- */
-.dock {
-  position: fixed; left: 20px; bottom: 20px; z-index: 3; /* bottom-left, in line with the signature above */
-  display: flex; padding: 4px; border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 55%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / .8),   /* specular top edge */
-    inset 0 0 0 1px rgb(255 255 255 / .45), /* glass rim */
-    0 0 0 1px rgb(3 7 18 / .06),            /* outline against the paper */
-    0 10px 30px -12px rgb(3 7 18 / .28);    /* lift */
+/* ---------- corner: across from the signature, whether I'm around, my time, sound and theme ---------- */
+/* No hover states: everything here is quiet text and glyphs. */
+.corner button {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0;
+  font: 400 13px / 1 var(--sans); color: var(--muted); white-space: nowrap;
+  background: none; border: 0; cursor: pointer;
 }
-.dock button {
-  font: 400 12px / 1 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden;
-  background: none; border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer;
-  transition: color .15s, background-color .15s;
+
+.corner { position: fixed; top: 20px; right: 20px; z-index: 3; display: flex; align-items: center; gap: 14px; }
+.corner svg { display: block; overflow: visible; }
+.when { display: flex; align-items: center; gap: 8px; }
+
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.dot[data-online="true"] { background: var(--online); animation: blink 2.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+/* clock hands: hour and minute in the label's colour, the second hand and its pin in red */
+.when line { stroke-linecap: round; }
+.when .s { stroke: var(--second); }
+.when .pin { fill: var(--second); }
+.mini { width: 20px; height: 20px; }
+.mini .h, .mini .m { stroke: currentColor; }
+.mini .h { stroke-width: 1.2; }
+.mini .m { stroke-width: 1; }
+.mini .s { stroke-width: .75; }
+
+/* sound: a five-tick level meter (drawn by meter.ts); theme: a filled glyph for the current mode (sun = light, moon = dark) */
+[data-sound] svg, [data-theme-toggle] svg { width: 22px; height: 22px; }
+.meter line { stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+[data-theme-toggle] .sun { fill: var(--sun); }
+[data-theme-toggle] .moon { fill: var(--moon); }
+[data-theme-toggle] :is(.sun, .moon) * { stroke: var(--bg); stroke-width: 2.5; paint-order: stroke fill; stroke-linejoin: round; }
+[data-theme-toggle] g {
+  transform-box: view-box; transform-origin: 50% 50%; transition: opacity .25s, transform .5s var(--ease);
 }
-.dock button:hover { color: var(--ink); background: rgb(3 7 18 / .05); }
-/* ← Index slides out of the pill when there's somewhere to go back to */
-.dock [data-back] { max-width: 0; padding-inline: 0; opacity: 0; transition: max-width .3s var(--ease), padding .3s var(--ease), opacity .15s; }
-.is-zoomed .dock [data-back] { max-width: 120px; padding-inline: 14px; opacity: 1; transition: max-width .45s var(--ease) .4s, padding .45s var(--ease) .4s, opacity .3s .5s; }
+[data-theme-toggle] .moon, [data-theme="dark"] [data-theme-toggle] .sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+[data-theme="dark"] [data-theme-toggle] .moon { opacity: 1; transform: none; }
+
+/* the clock card: liquid glass under the corner, opened by a click or tap. Where the browser can (Chromium), clock.ts
+   bends what's behind the rim through #lens; everywhere else it's frosted. */
+.card {
+  position: absolute; top: calc(100% + 8px); right: 0; padding: 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none;
+  border-radius: 24px; background: var(--glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: var(--card-shadow);
+  opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.96); transform-origin: top right;
+  transition: opacity .15s, transform .15s, visibility 0s .15s;
+}
+.card.lens { backdrop-filter: blur(5px) url(#lens) saturate(1.6); }
+@media (prefers-reduced-transparency: reduce) { .card { background: var(--surface); } }
+.when.is-open .card {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .2s ease-out, transform .45s var(--ease), visibility 0s;
+}
+.card .day { font: 500 14px / 20px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.card .face { width: 120px; height: 120px; }
+.card .face .rim { fill: none; stroke: var(--hair); stroke-width: 1.5; }
+.card .face .h, .card .face .m { stroke: var(--ink); stroke-width: 2; }
+.card .face .s { stroke-width: 1; }
+.card .face .pin { stroke: var(--surface); stroke-width: 3; paint-order: stroke; } /* a thin halo where the hands cross */
+.card .readout { display: grid; justify-items: center; gap: 4px; }
+.card .time { font: 500 24px / 28px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.card .period { font: 500 10px / 14px var(--tiny); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .content, article, .label { filter: none !important; transition-delay: 0s !important; }
   .logo .pen path { animation: none; visibility: visible; }
+  .dot { animation: none !important; }
 }
