@@ -1,8 +1,8 @@
 # awln
 
-The core of the site: a ring of ticks you drag, fling or scroll. Clicking a label zooms the camera onto the ring and that stop's page focuses in underneath. Everything else is placeholder.
+My site: one page, about me. After [grizz.fyi](https://grizz.fyi) and [nelson.co](https://nelson.co): one typeface, one reading size, a 4px spacing scale.
 
-**Stack:** Astro 7 + TypeScript (strict), plain CSS with tokens, Markdown content collections, Inter (variable) via Fontsource. Static output, so `dist/` runs on any host.
+**Stack:** Astro 7 + TypeScript (strict), plain CSS with tokens, Inter (variable) via Fontsource. Static output, so `dist/` runs on any host.
 
 ```sh
 pnpm install
@@ -13,20 +13,15 @@ pnpm build     # astro check (types) + static build to dist/
 ## Layout
 
 ```
-src/content/stops/*.md   one file per stop; file order = ring order
-src/content.config.ts    schema: title, kind (section | item), meta (an item's year), media
-src/pages/index.astro    the page: wheel, pages, corner (sound, theme)
-src/scripts/wheel.ts     the wheel: physics, drawing, input (canvas ticks, DOM labels)
-src/scripts/click.ts     the picker click, synthesised once and replayed
+src/pages/index.astro    the page: signature, theme toggle, photo, name, tagline, then the about text
+src/content/about.md     the about text
+src/scripts/theme.ts     the light/dark toggle
+src/scripts/preview.ts   the card that trails the pointer over anything with data-preview
 src/styles/global.css    tokens and all styles
 ```
 
-**Content.** Sections are `NN-00-name.md` and their items are `NN-MM-name.md`. Ticks are spaced automatically. Items sit 12° apart and sections share the rest of the ring, so adding or removing files just works.
+**Tokens.** Every colour, size and gap comes from the block at the top of `global.css`. Text is 15px throughout; the name steps up in weight, not size, and asides (`*like this*`) step down to 13px. Space runs on a 4px scale where each step has one job: 4 ties a line to the line under it, 24 holds things off the screen's edges, 32 separates blocks, 96 sits above and below the page.
 
-**Motion.** The zoom spring, the tick stretch and the fling glide are fitted frame by frame to a reference recording; the constants are documented at the top of `wheel.ts`. Ticks behave like bristles: they lean against the spin and get plucked by the needle. The animation loop only runs while something moves. Everything else shares one vocabulary: things leave with a fast fade (.12s) and arrive by focusing in (.3s: fade, a 6px blur clearing, a few px of rise). A page waits for the wheel to land before it focuses in, whether you zoomed in or turned the dial while reading.
+**Links.** After grizz.fyi: the text's own colour on a 1px underline of that colour at 32%, firming to 56% under the pointer.
 
-**Input.** Scroll is read one gesture at a time (a burst of wheel events, momentum included), and the gesture's first event fixes the device and the direction for the whole burst. A mouse wheel steps one stop per notch; a trackpad moves the wheel 1:1 and settles on the nearest stop. Zoomed in, vertical scroll always scrolls the page and only sideways turns the wheel, so reading never flips a page. Pinch, and ⌘/ctrl/alt with the arrow keys, are left to the browser.
-
-**Reading.** As a page scrolls up over the dial, the wheel rolls back (up, smaller, softer, fainter; `--read`, set from scroll, drives it in CSS, so scrolling never redraws the canvas). Text scrolls plainly to the screen's edges. Everything keeps the same 24px (`--gap`) off the screen's edges. Hovers are minimal: buttons take the pointer, links in text firm their underline.
-
-**Not done yet:** a phone layout (labels collide below ~700px wide), real content and media.
+**Previews.** `<a data-preview="/previews/thing.mp4">` shows that image or video (`.mp4`, `.webm`, `.mov`) in a card that trails the pointer, eases after it and leans into sideways moves. Files live in `public/previews/`.

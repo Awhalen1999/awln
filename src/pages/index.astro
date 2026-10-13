@@ -2,15 +2,9 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/inter/wght-italic.css';
 import '../styles/global.css';
-import { getCollection, render } from 'astro:content';
 import Signature from '../assets/signature.svg';
-
-// ring order = file order (see src/content.config.ts)
-const stops = await Promise.all(
-  (await getCollection('stops'))
-    .sort((a, b) => a.id.localeCompare(b.id))
-    .map(async stop => ({ ...stop.data, id: stop.id, Content: (await render(stop)).Content })),
-);
+import photo from '../assets/alex.png';
+import { Content as About } from '../content/about.md';
 ---
 
 <html lang="en">
@@ -26,57 +20,35 @@ const stops = await Promise.all(
         if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
       }
     </script>
-    <title>Lorem Ipsum</title>
-    <meta name="description" content="Lorem ipsum dolor sit amet." />
+    <title>Alex Whalen</title>
+    <meta name="description" content="Building things on the internet." />
     <link rel="icon" href="/favicon.png" />
   </head>
   <body>
-    <h1 class="sr">Lorem Ipsum</h1>
-    <button type="button" class="home" data-back aria-label="Alex Whalen, back to the index">
-      <Signature class="logo" aria-hidden="true" />
+    <Signature class="logo" aria-hidden="true" />
+    <button type="button" class="theme" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
+      <svg viewBox="-4 -4 32 32" aria-hidden="true">
+        <g class="sun">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <rect x="-0.85" y="-9.95" width="1.7" height="3.35" rx="0.85" transform={`translate(12 12) rotate(${a})`} />)}
+          <circle cx="12" cy="12" r="4.7" />
+        </g>
+        <g class="moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></g>
+      </svg>
     </button>
 
-    <div class="wheel">
-      <canvas aria-hidden="true"></canvas>
-      <nav class="labels" aria-label="Index"></nav>
-    </div>
-
     <main>
-      <div class="content">
-        {stops.map(({ id, title, kind, meta, media, heading, photo, tagline, Content }) => (
-          <article id={id.replace(/^\d+-\d+-/, '')} data-kind={kind} data-name={title} data-meta={meta}> {/* #tools, from 01-01-tools.md */}
-            {media && <div class="media">Image</div>}
-            {photo && <img class="photo" src={photo.src} width="32" height="32" alt="" />} {/* the heading under it names it */}
-            <header>
-              {meta && <p class="meta-line">{meta}</p>}
-              <h2>{heading ?? title}</h2>
-              {tagline && <p set:html={tagline} />}
-            </header>
-            <Content />
-          </article>
-        ))}
-      </div>
+      <img class="photo" src={photo.src} width="32" height="32" alt="" /> {/* the name under it says who */}
+      <header>
+        <h1>Alex Whalen</h1>
+        <p>Building <a data-preview="/previews/placeholder.png">things</a> on the internet</p>
+      </header>
+      <About />
     </main>
 
     <div class="preview" aria-hidden="true"><img alt="" /><video muted loop playsinline preload="none"></video></div>
 
-    <div class="corner">
-      <button type="button" data-sound aria-pressed="true" aria-label="Sound">
-        <svg class="meter" viewBox="0 0 22 22" aria-hidden="true"></svg>
-      </button>
-      <button type="button" data-theme-toggle aria-pressed="false" aria-label="Dark mode">
-        <svg viewBox="-4 -4 32 32" aria-hidden="true">
-          <g class="sun">
-            {[0, 45, 90, 135, 180, 225, 270, 315].map(a => <rect x="-0.85" y="-9.95" width="1.7" height="3.35" rx="0.85" transform={`translate(12 12) rotate(${a})`} />)}
-            <circle cx="12" cy="12" r="4.7" />
-          </g>
-          <g class="moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></g>
-        </svg>
-      </button>
-    </div>
-
     <script>
-      import '../scripts/wheel';
+      import '../scripts/theme';
       import '../scripts/preview';
     </script>
   </body>
