@@ -15,7 +15,7 @@ const GAP_ITEM = 4; // items sit 12° apart; sections share the rest of the ring
 //  fling    exponential glide τ 0.26s toward the snapped projection (position + velocity·τ)
 const ZOOM_W = 34, ZOOM_ZETA = 2, LAG = 0.11, STRETCH = 0, GLIDE = 0.26;
 // Life: every tick is a bristle that leans against the spin and gets plucked by the needle.
-const LEAN_W = 16, LEAN_ZETA = 0.28, LEAN_GAIN = 0.00025, LEAN_MAX = 0.6; // lean per px/s of tick speed
+const LEAN_W = 16, LEAN_ZETA = 0.28, LEAN_GAIN = 0.00025, LEAN_MAX = 0.25; // lean per px/s of tick speed
 const PLUCK_W = 30, PLUCK_ZETA = 0.12;
 
 type Stop = { el: HTMLElement; label: HTMLButtonElement; section: boolean; tick: number; angle: number; w: number; h: number };
