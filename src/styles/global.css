@@ -10,11 +10,17 @@
   --tiny: ui-monospace, SFMono-Regular, Menlo, monospace; /* small tracked labels */
   --col: min(620px, calc(100vw - 32px));
   --ease: cubic-bezier(.2, .8, .2, 1);
+  /* Motion, one vocabulary: things leave fast (.12s fade) and arrive by focusing in (.3s: fade, a 6px blur clearing,
+     a few px of rise). Hovers are .2s. Nothing moves that isn't answering you. */
   --u: 1; /* viewport scale set by the wheel; 1 = the 966×720 reference */
+  --read: 0; /* 0 → 1 as a page scrolls up over the dial (wheel.ts) */
   --online: #2e8540; /* the "I'm around" dot, carried over from the old site */
   --second: #ff3b30; --sun: #eab308; --moon: #718599; /* clock second hand, theme glyphs */
+  --select: #fedbbd; --on-select: #030712; /* selected text: Gavin Nelson's peach, same in both themes */
+  --line: color-mix(in srgb, var(--ink) 22%, transparent); /* link underlines, the scrollbar */
   --surface: #eeeae2; /* raised things, a shade under the paper */
-  --glass: rgb(255 255 255 / .28); /* the clock card's tint */
+  /* the glass: frosted paper, what the clock card is made of */
+  --glass: color-mix(in srgb, var(--bg) 60%, transparent);
   /* glints on the rim (top-left bright, bottom-right softer), a faint inner glow, then the lift */
   --card-shadow: inset 1px 1px 0 -.5px rgb(255 255 255 / .9), inset -1px -1px 0 -.5px rgb(255 255 255 / .7),
     inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 0 14px rgb(255 255 255 / .25),
@@ -32,22 +38,33 @@
   --online: #4fb373;
   --second: #ff453a; --sun: #e8c547; --moon: #f4f1ea;
   --surface: #0c111c;
-  --glass: rgb(255 255 255 / .05);
   --card-shadow: inset 1px 1px 0 -.5px rgb(255 255 255 / .35), inset -1px -1px 0 -.5px rgb(255 255 255 / .2),
     inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 0 14px rgb(255 255 255 / .04),
     0 6px 20px -4px rgb(0 0 0 / .5), 0 20px 40px -12px rgb(0 0 0 / .5);
   color-scheme: dark;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); color: var(--ink); overscroll-behavior-x: none; /* no swipe-back mid-spin */ }
+html {
+  background: var(--bg); color: var(--ink);
+  overscroll-behavior-x: none; /* no swipe-back mid-spin */
+  scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--line) transparent; /* a mouse's scrollbar never shifts the page */
+}
 body { font: 400 16px / 28px var(--sans); color: var(--ink-2); }
 body:not(.is-zoomed) { overflow: hidden; }
-::selection { background: var(--ink); color: var(--bg); }
+::selection { background: var(--select); color: var(--on-select); }
+/* Hovers: buttons (labels, prev/next, the corner) just take the pointer. Links in text are the only thing that
+   changes: a quiet underline that firms up under the pointer (grizz.fyi). */
 :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ---------- wheel ---------- */
-.wheel { position: fixed; inset: 0; overflow: hidden; }
+.wheel { position: fixed; inset: 0; overflow: hidden; transform-origin: 50% 0; transition: opacity .25s, filter .25s, transform .25s; }
+/* reading: as the page comes up over the dial, the wheel rolls back (up, smaller, softer, fainter) and the page has
+   the stage. Driven by --read; the short transition smooths a mouse's steps and a jump back to the top. */
+.is-zoomed .wheel {
+  opacity: calc(1 - .7 * var(--read)); filter: blur(calc(5px * var(--read)));
+  transform: translateY(calc(-16px * var(--read))) scale(calc(1 - .04 * var(--read)));
+}
 .wheel canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .wheel canvas:active { cursor: grabbing; }
 .label {
@@ -56,7 +73,6 @@ body:not(.is-zoomed) { overflow: hidden; }
   background: none; border: 0; padding: 2px 6px; border-radius: 3px; white-space: nowrap; cursor: pointer;
 }
 .label .meta { font: 400 calc(9px * var(--u)) / 1.5 var(--tiny); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.label:hover .name { text-decoration: underline var(--hair); text-underline-offset: 4px; }
 /* item labels only exist zoomed in: they fade in after the wheel lands, outward from the needle */
 .label.is-item { opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
 .is-zoomed .label.is-item {
@@ -66,28 +82,41 @@ body:not(.is-zoomed) { overflow: hidden; }
 
 /* ---------- pages ---------- */
 main { position: relative; padding: calc(300px * var(--u)) 20px 40vh; pointer-events: none; }
+/* A page arrives by focusing in, and leaves by fading: zooming in, it waits for the wheel to land (.5s); between
+   pages it follows the outgoing one (.06s); turning the dial while reading, it steps aside until the wheel lands. */
 .content {
   position: relative; width: min(calc(var(--col) - 72px), 100%); margin: 0 auto;
-  opacity: 0; filter: blur(4px); visibility: hidden;
-  transition: opacity .1s, filter .1s, visibility 0s .1s;
+  opacity: 0; filter: blur(6px); translate: 0 8px; visibility: hidden;
+  transition: opacity .12s, filter .12s, translate 0s .12s, visibility 0s .12s;
 }
-/* the page waits for the wheel to land, then focuses in */
 .is-zoomed .content {
-  opacity: 1; filter: none; visibility: visible;
-  transition: opacity .3s ease-out .5s, filter .3s ease-out .5s, visibility 0s .5s;
+  opacity: 1; filter: none; translate: none; visibility: visible;
+  transition: opacity .3s ease-out .5s, filter .3s ease-out .5s, translate .5s var(--ease) .5s, visibility 0s .5s;
 }
 article {
   position: absolute; inset: 0 0 auto; pointer-events: auto; display: flex; flex-direction: column;
-  opacity: 0; filter: blur(8px); visibility: hidden;
-  transition: opacity .12s, filter .12s, visibility 0s .12s;
+  opacity: 0; filter: blur(6px); translate: 0 6px; visibility: hidden;
+  transition: opacity .12s, filter .12s, translate 0s .12s, visibility 0s .12s;
 }
 article.is-active {
-  position: relative; opacity: 1; filter: none; visibility: inherit;
-  transition: opacity .25s ease-out .06s, filter .25s ease-out .06s, visibility 0s .06s;
+  position: relative; opacity: 1; filter: none; translate: none; visibility: inherit;
+  transition: opacity .3s ease-out .06s, filter .3s ease-out .06s, translate .5s var(--ease) .06s, visibility 0s .06s;
 }
-article[data-kind="section"]::before {
-  content: attr(data-meta) " — Section"; margin-bottom: 10px;
-  font: 400 11px / 16px var(--tiny); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+.is-turning article.is-active { opacity: 0; filter: blur(6px); transition: opacity .12s, filter .12s; }
+
+/* Reading: the page is print on a drum. Each block sits flat through the middle of the screen (the middle 30% of its
+   travel), then tilts away and shrinks a touch as it nears the top or bottom edge, where the edge fades take it
+   into the paper. One block = one facet of the drum. Scroll-driven, so it runs off the main thread; browsers
+   without it scroll plainly, under the same edge fades. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    article.is-active > * { animation: drum linear both; animation-timeline: view(); }
+  }
+}
+@keyframes drum {
+  from { transform: perspective(1000px) rotateX(-10deg) scale(.95); } /* bottom edge: the block's foot curls under */
+  35%, 65% { transform: none; }
+  to { transform: perspective(1000px) rotateX(10deg) scale(.95); } /* top edge: its head rolls away over the top */
 }
 .media {
   display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; margin-bottom: 20px;
@@ -96,29 +125,27 @@ article[data-kind="section"]::before {
 }
 .meta-line { margin-bottom: 6px; font: 400 11px / 16px var(--tiny); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 h2 { font: 400 18px / 28px var(--sans); color: var(--ink); margin-bottom: 14px; }
-article p + p, article p + ul, article ul + p { margin-top: 14px; }
-article a { color: var(--ink); text-decoration: none; border-bottom: 1px solid rgb(125 125 125 / .3); transition: border-color .3s ease-in-out; }
-article a:hover { border-bottom-color: var(--ink-2); }
-article ul { list-style: none; border-top: 1px solid var(--hair); }
-article li { padding: 9px 0; border-bottom: 1px solid var(--hair); }
-.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--hair); }
-.pager button { font: 400 13px / 20px var(--sans); color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; transition: color .15s; }
-.pager button:hover { color: var(--ink); }
-
-/* ---------- glass edges: progressive blur, stronger toward the edge, like content under an iOS bar ---------- */
-/* Each layer blurs twice as hard as the last and is masked to a band one step nearer the edge. */
-.edge { position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .25s; }
-.edge i {
-  position: absolute; inset: 0;
-  -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b));
-  --band: linear-gradient(var(--dir), transparent var(--s), #000 calc(var(--s) + 16.67%), #000 calc(var(--s) + 33.33%), transparent calc(var(--s) + 50%));
-  -webkit-mask-image: var(--band); mask-image: var(--band);
+article p + p, article p + ul, article ul + p { margin-top: 20px; }
+article a {
+  color: var(--ink); text-decoration: underline 1px var(--line); text-underline-offset: 4px;
+  transition: text-decoration-color .2s;
 }
-.edge::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--dir), transparent 20%, color-mix(in srgb, var(--bg) 70%, transparent)); }
-.edge.bottom { bottom: 0; height: 96px; --dir: to bottom; }
-.edge.top { top: 0; height: 120px; --dir: to top; }
-.is-zoomed .edge.bottom { opacity: 1; transition: opacity .4s .5s; }
-/* .edge.top fades in from the wheel script, as the page scrolls under the dial */
+@media (hover: hover) { article a:hover { text-decoration-color: currentColor; } }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.pager button { font: 400 13px / 20px var(--sans); color: var(--muted); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+
+/* ---------- edges: while you read, the page fades into the paper at the top and bottom of the screen ---------- */
+/* An eased fade (three stops, not two, so there's no visible band) under the header, and a shorter one at the foot.
+   The top one comes in with --read, as the page slides up under the dial. */
+.edge {
+  position: fixed; left: 0; right: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: linear-gradient(var(--dir), var(--bg), color-mix(in srgb, var(--bg) 88%, transparent) 35%,
+    color-mix(in srgb, var(--bg) 35%, transparent) 70%, transparent);
+}
+.edge.top { top: 0; height: 128px; --dir: to bottom; }
+.edge.bottom { bottom: 0; height: 80px; --dir: to top; }
+.is-zoomed .edge.top { opacity: var(--read); transition: none; }
+.is-zoomed .edge.bottom { opacity: 1; transition: opacity .3s .5s; }
 
 /* ---------- logo: the signature, written on load ---------- */
 /* Traced from a photo: the ink outline is a mask; behind it the pen retraces each stroke in writing order (--d delay,
@@ -175,12 +202,12 @@ body:not(.is-zoomed) .home { cursor: default; } /* already home */
   position: absolute; top: calc(100% + 8px); right: 0; padding: 24px;
   display: flex; flex-direction: column; align-items: center; gap: 12px; pointer-events: none;
   border-radius: 24px; background: var(--glass);
-  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: var(--card-shadow);
   opacity: 0; visibility: hidden; transform: translateY(-6px) scale(.96); transform-origin: top right;
   transition: opacity .15s, transform .15s, visibility 0s .15s;
 }
-.card.lens { backdrop-filter: blur(5px) url(#lens) saturate(1.6); }
+.card.lens { backdrop-filter: blur(8px) url(#lens); }
 @media (prefers-reduced-transparency: reduce) { .card { background: var(--surface); } }
 .when.is-open .card {
   opacity: 1; visibility: visible; transform: none;
@@ -197,7 +224,8 @@ body:not(.is-zoomed) .home { cursor: default; } /* already home */
 .card .period { font: 500 10px / 14px var(--tiny); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .content, article, .label { filter: none !important; transition-delay: 0s !important; }
+  .content, article, .label { filter: none !important; translate: none !important; transition-delay: 0s !important; }
+  .is-zoomed .wheel { filter: none; transform: none; } /* reading just fades the wheel */
   .logo .pen path { animation: none; visibility: visible; }
   .dot { animation: none !important; }
 }

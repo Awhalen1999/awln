@@ -28,7 +28,6 @@ const wheel = document.querySelector<HTMLElement>('.wheel')!;
 const canvas = wheel.querySelector('canvas')!;
 const ctx = canvas.getContext('2d')!;
 const labels = wheel.querySelector('.labels')!;
-const topEdge = document.querySelector<HTMLElement>('.edge.top')!;
 const click = createClick();
 
 const wrap = (a: number) => ((a % TAU) + TAU * 1.5) % TAU - TAU / 2; // → [-π, π)
@@ -48,7 +47,7 @@ const stops: Stop[] = articles.map((el, i) => {
   label.className = section ? 'label' : 'label is-item';
   label.innerHTML = '<span class="name"></span><span class="meta"></span>';
   label.children[0].textContent = el.dataset.name ?? '';
-  label.children[1].textContent = el.dataset.meta ?? '';
+  if (el.dataset.meta) label.children[1].textContent = el.dataset.meta; else label.children[1].remove();
   labels.append(label);
   return { el, label, section, tick, angle: tick * STEP, w: 0, h: 0 };
 });
@@ -85,7 +84,8 @@ function geometry(z: number) {
 }
 
 function resize() {
-  vw = innerWidth; vh = innerHeight; dpr = devicePixelRatio || 1;
+  // the layout viewport, so a classic scrollbar (a mouse on macOS) never squeezes the canvas
+  vw = root.clientWidth; vh = root.clientHeight; dpr = devicePixelRatio || 1;
   // one uniform scale, 1 = the reference viewport. Phones need their own layout pass.
   u = Math.min(Math.max(Math.min(vh / 720, vw / 966), 0.85), 1.6);
   root.style.setProperty('--u', String(u));
@@ -93,6 +93,7 @@ function resize() {
   canvas.height = Math.round(vh * dpr);
   for (const st of stops) { st.w = st.label.offsetWidth; st.h = st.label.offsetHeight; }
   draw();
+  read();
 }
 
 // ---------- physics ----------
@@ -218,12 +219,6 @@ function draw() {
     const y = cy - Math.cos(a) * r + 11 * u * m - st.h / 2;
     st.label.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${m.toFixed(4)})`;
   }
-
-  // reading: the wheel drops out of focus as the page scrolls over it
-  const p = s.zt ? Math.min(scrollY / (0.25 * vh), 1) : 0;
-  wheel.style.filter = p > 0.001 ? `blur(${(p * 8).toFixed(2)}px)` : '';
-  wheel.style.opacity = p > 0.001 ? (1 - 0.65 * p).toFixed(3) : '';
-  topEdge.style.opacity = p > 0.001 ? p.toFixed(3) : ''; // frost the top once the page slides under the dial
 }
 
 // ---------- loop: runs only while something moves ----------
@@ -243,6 +238,9 @@ function frame(now: number) {
   if (spun && !s.dragging && Math.abs(s.rotT - s.rot) * geometry(s.zf).R < 2) { spun = false; sound('land', 0.1); }
   const done = settled();
   if (done) { s.zf = s.zs = s.zt; s.zv = 0; s.rot = s.rotT; s.vel = 0; s.glide = false; s.lean = s.leanV = omega = 0; }
+  // turning the dial while reading: the page steps aside until the wheel lands, then the new one focuses in
+  const turning = (s.dragging && (!drag || drag.moved)) || (s.glide && Math.abs(s.rotT - s.rot) * geometry(s.zf).R > 2);
+  body.classList.toggle('is-turning', zoomed() && turning);
   draw();
   raf = done ? 0 : requestAnimationFrame(frame);
 }
@@ -290,9 +288,9 @@ function zoomIn() {
 function zoomOut() {
   if (!zoomed()) return;
   body.classList.remove('is-zoomed');
-  scrollTo(0, 0);
   clearTimeout(zoomTimer);
-  zoomTimer = window.setTimeout(() => { s.zt = 0; kick(); }, 80); // the page leaves first
+  // the page fades out first (.1s); only then jump back to the top, unseen, and pull the camera out
+  zoomTimer = window.setTimeout(() => { scrollTo(0, 0); s.zt = 0; kick(); }, 100);
 }
 
 stops.forEach((st, i) => st.label.addEventListener('click', () => {
@@ -318,6 +316,7 @@ stops.forEach((st, i) => {
 });
 
 addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; // ⌘← and friends belong to the browser
   if (e.key === 'Escape') zoomOut();
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
     e.preventDefault();
@@ -327,7 +326,7 @@ addEventListener('keydown', e => {
 
 // ---------- input: drag and fling ----------
 // While dragging, the needle shows where the momentum will land before the wheel gets there.
-let drag: { x: number; samples: [time: number, rot: number][] } | null = null;
+let drag: { x0: number; x: number; moved: boolean; samples: [time: number, rot: number][] } | null = null;
 const velocity = () => {
   const samples = drag!.samples, a = samples[0], b = samples[samples.length - 1];
   return b[0] > a[0] ? (b[1] - a[1]) / ((b[0] - a[0]) / 1000) : 0;
@@ -335,7 +334,7 @@ const velocity = () => {
 canvas.addEventListener('pointerdown', e => {
   if (e.button) return;
   canvas.setPointerCapture(e.pointerId);
-  drag = { x: e.clientX, samples: [[e.timeStamp, s.rot]] };
+  drag = { x0: e.clientX, x: e.clientX, moved: false, samples: [[e.timeStamp, s.rot]] };
   s.dragging = true; s.glide = false; s.vel = 0;
   kick();
 });
@@ -344,6 +343,7 @@ canvas.addEventListener('pointermove', e => {
   s.rot -= (e.clientX - drag.x) / (geometry(s.zf).R + 15 * u); // ticks follow the pointer
   s.rotT = s.rot;
   drag.x = e.clientX;
+  if (Math.abs(e.clientX - drag.x0) > 3) drag.moved = true; // a click on the dial isn't a turn
   drag.samples.push([e.timeStamp, s.rot]);
   while (drag.samples.length > 2 && e.timeStamp - drag.samples[0][0] > 100) drag.samples.shift();
   setActive(nearest(s.rot + velocity() * GLIDE)[0]);
@@ -362,21 +362,35 @@ canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
 
 // ---------- input: scroll ----------
-// Trackpads move the wheel 1:1 like a drag (the OS supplies the momentum) and it settles on the
-// nearest stop when they stop; a notched mouse wheel steps one stop per notch.
+// One gesture at a time. A gesture is a burst of wheel events less than 200ms apart (so a trackpad's momentum
+// belongs to the swipe that started it), and its first event decides, for the whole burst, the device and the
+// direction. Deciding per event is what made it erratic: a fast trackpad swipe can report a mouse-sized step, and
+// the tail of a vertical scroll often leans sideways for an event or two.
+//  - mouse (a notched wheel): one stop per notch, on the same spring as clicks and keys
+//  - trackpad: the wheel follows 1:1, like a drag (the OS supplies the momentum), then settles on the nearest stop;
+//    a lone nudge still moves one stop (some browsers report a mouse notch as plain pixels)
+//  - zoomed in, vertical gestures scroll the page, wherever the pointer is; only sideways ones turn the wheel
+const gesture = { at: -Infinity, mouse: false, sideways: false, from: 0, events: 0, moved: 0 };
 let wheelIdle = 0, lastNotch = 0;
 wheel.addEventListener('wheel', e => {
-  if (drag) return;
-  const sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-  // zoomed in, vertical scroll belongs to the page unless you're on the dial itself, at the top
-  if (zoomed() && !sideways && (scrollY > 0 || e.clientY > 300 * u)) return;
+  if (drag || e.ctrlKey) return; // ctrl: a pinch, the browser's
+  if (e.timeStamp - gesture.at > 200) {
+    gesture.sideways = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+    const legacy = (e as WheelEvent & { wheelDeltaX?: number; wheelDeltaY?: number })[gesture.sideways ? 'wheelDeltaX' : 'wheelDeltaY'];
+    gesture.mouse = e.deltaMode !== 0 || (!!legacy && legacy % 120 === 0); // notches come in 120s; trackpads start small
+    Object.assign(gesture, { from: s.active, events: 0, moved: 0 });
+  }
+  gesture.at = e.timeStamp;
+  if (zoomed() && !gesture.sideways) return; // reading: the page's to scroll
   e.preventDefault();
-  const d = sideways ? e.deltaX : e.deltaY;
-  const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
-  if (e.deltaMode !== 0 || (legacy && Math.abs(legacy) % 120 === 0)) {
-    if (e.timeStamp - lastNotch > 60) { lastNotch = e.timeStamp; goTo(mod(s.active + Math.sign(d), stops.length)); }
+  const d = gesture.sideways ? e.deltaX : e.deltaY;
+  if (!d) return;
+  if (gesture.mouse) {
+    if (e.timeStamp - lastNotch > 40) { lastNotch = e.timeStamp; goTo(mod(s.active + Math.sign(d), stops.length)); }
     return;
   }
+  gesture.events++;
+  gesture.moved += d;
   s.dragging = true; s.glide = false;
   s.rot += d / (geometry(s.zf).R + 15 * u);
   s.rotT = s.rot;
@@ -385,8 +399,13 @@ wheel.addEventListener('wheel', e => {
   clearTimeout(wheelIdle);
   wheelIdle = window.setTimeout(() => {
     if (drag) return;
+    s.dragging = false;
     const [i, target] = nearest(s.rot);
-    s.dragging = false; s.glide = true; s.rotT = target;
+    if (i === gesture.from && gesture.events <= 2 && Math.abs(gesture.moved) >= 8) {
+      goTo(mod(i + Math.sign(gesture.moved), stops.length));
+      return;
+    }
+    s.glide = true; s.rotT = target;
     setActive(i);
     kick();
   }, 120);
@@ -422,7 +441,11 @@ addEventListener('pointerdown', () => click.unlock(), true);
 addEventListener('keydown', () => click.unlock(), true);
 
 // ---------- start ----------
-addEventListener('scroll', kick, { passive: true });
+// reading: as the page scrolls up over the dial, --read runs 0 → 1 across a quarter screen, and CSS rolls the
+// wheel back and fades the top edge in. Scroll never touches the canvas.
+const read = () => root.style.setProperty('--read', zoomed() ? Math.min(scrollY / (0.25 * vh), 1).toFixed(3) : '0');
+addEventListener('scroll', read, { passive: true });
+history.scrollRestoration = 'manual'; // every visit starts on the dial
 addEventListener('resize', resize);
 // moving the window to a screen with a different pixel density doesn't fire resize
 let dprQuery: MediaQueryList | null = null;

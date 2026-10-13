@@ -11,8 +11,6 @@ const stops = await Promise.all(
     .sort((a, b) => a.id.localeCompare(b.id))
     .map(async stop => ({ ...stop.data, id: stop.id, Content: (await render(stop)).Content })),
 );
-// progressive blur: each layer twice as strong, one band nearer the edge
-const layers = [1, 2, 4, 8, 16].map((blur, i) => `--b:${blur}px;--s:${((i * 100) / 6).toFixed(2)}%`);
 ---
 
 <html lang="en">
@@ -56,11 +54,7 @@ const layers = [1, 2, 4, 8, 16].map((blur, i) => `--b:${blur}px;--s:${((i * 100)
       </div>
     </main>
 
-    {['top', 'bottom'].map(side => (
-      <div class={`edge ${side}`} aria-hidden="true">
-        {layers.map(style => <i style={style} />)}
-      </div>
-    ))}
+    {['top', 'bottom'].map(side => <div class={`edge ${side}`} aria-hidden="true" />)}
 
     <div class="corner">
       <div class="when">

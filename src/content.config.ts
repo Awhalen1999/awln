@@ -9,7 +9,7 @@ const stops = defineCollection({
   schema: z.object({
     title: z.string(),
     kind: z.enum(['section', 'item']),
-    meta: z.string(), // shown under the label: a section's number, an item's year
+    meta: z.string().optional(), // an item's year, shown under its label and above its title
     media: z.boolean().default(false), // items with an image slot above the title
   }),
 });
