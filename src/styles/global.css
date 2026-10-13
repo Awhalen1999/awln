@@ -43,7 +43,7 @@ body:not(.is-zoomed) { overflow: hidden; }
 main { position: relative; padding: calc(300px * var(--u)) 20px 40vh; pointer-events: none; }
 .content {
   position: relative; width: min(calc(var(--col) - 72px), 100%); margin: 0 auto;
-  opacity: 0; filter: blur(12px); visibility: hidden;
+  opacity: 0; filter: blur(4px); visibility: hidden;
   transition: opacity .1s, filter .1s, visibility 0s .1s;
 }
 /* the page waits for the wheel to land, then focuses in */
@@ -105,7 +105,7 @@ article li { padding: 9px 0; border-bottom: 1px solid var(--hair); }
 
 /* ---------- dock: a liquid-glass pill ---------- */
 .dock {
-  position: fixed; left: 50%; bottom: 20px; translate: -50% 0; z-index: 3;
+  position: fixed; left: 20px; bottom: 20px; z-index: 3; /* bottom-left, in line with the signature above */
   display: flex; padding: 4px; border-radius: 999px;
   background: color-mix(in srgb, var(--bg) 55%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);

@@ -10,9 +10,10 @@ const GAP_ITEM = 4; // items sit 12° apart; sections share the rest of the ring
 
 // Camera and wheel motion, fitted frame by frame to the reference recording (966×720 viewport):
 //  zoom     overdamped spring ω 34, ζ 2, starting from rest
-//  stretch  1 + 7.25·(zoom − lagged zoom), lag τ 0.11s: ticks peak ~3.4× ~130ms in, settle by ~0.7s
+//  stretch  1 + 0·(zoom − lagged zoom): off, ticks keep their length through the zoom
+//           (the recording fits 7.25, a ~3.5× peak; toned down to taste)
 //  fling    exponential glide τ 0.26s toward the snapped projection (position + velocity·τ)
-const ZOOM_W = 34, ZOOM_ZETA = 2, LAG = 0.11, STRETCH = 7.25, GLIDE = 0.26;
+const ZOOM_W = 34, ZOOM_ZETA = 2, LAG = 0.11, STRETCH = 0, GLIDE = 0.26;
 // Life: every tick is a bristle that leans against the spin and gets plucked by the needle.
 const LEAN_W = 16, LEAN_ZETA = 0.28, LEAN_GAIN = 0.00025, LEAN_MAX = 0.6; // lean per px/s of tick speed
 const PLUCK_W = 30, PLUCK_ZETA = 0.12;
