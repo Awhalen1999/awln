@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import photo from '../assets/alex.png';
 import diatype from '../assets/fonts/ABCDiatype-Bold.woff2?url';
 import Signature from '../assets/signature.svg';
@@ -14,10 +15,11 @@ const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the i
 const tabs = [
   { href: '/', label: 'Gist' },
   { href: '/work', label: 'Work' },
+  { href: '/connect', label: 'Connect' },
 ];
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' and '/work' are the same tab
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' → '/work'
 
-// stamped when the site is built, in St. John's time
+// build time, in St. John's
 const updated = new Date();
 const zone = { timeZone: 'America/St_Johns' } as const;
 const date = updated
@@ -25,7 +27,7 @@ const date = updated
   .replace(',', '');
 const month = updated.toLocaleDateString('en-US', { ...zone, month: 'long' });
 const day = updated.toLocaleDateString('en-US', { ...zone, day: 'numeric' });
-const onThisDay = `https://www.onthisday.com/day/${month.toLowerCase()}/${day}`; // the date links to that day in history
+const onThisDay = `https://www.onthisday.com/day/${month.toLowerCase()}/${day}`;
 const time = updated
   .toLocaleTimeString('en-US', { ...zone, hour: 'numeric', minute: '2-digit' })
   .replace(/\s/, '')
@@ -40,6 +42,7 @@ const time = updated
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="preload" href={diatype} as="font" type="font/woff2" crossorigin />
+    <ClientRouter />
   </head>
   <body>
     <header>
@@ -49,15 +52,18 @@ const time = updated
         <p>Software Developer</p>
       </div>
     </header>
-    <nav>
+    <!-- kept between pages so the indicator can travel; animate="none" so the old one doesn't fade out behind it -->
+    <nav transition:persist transition:animate="none">
       {tabs.map(({ href, label }) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
+      <span class="indicator" aria-hidden="true"></span>
     </nav>
     <slot />
     <footer>
       <p>Last updated <a href={onThisDay} target="_blank" data-underline="none"><time datetime={updated.toISOString()}>{date}</time></a> at {time}</p>
-      <Signature class="signature" role="img" aria-label="Alex Whalen" />
+      <button class="top" type="button" aria-label="Back to top"><Signature class="signature" aria-hidden="true" /></button>
     </footer>
     <script>
+      import '../scripts/nav';
       import '../scripts/preview';
       import '../scripts/signature';
       import '../scripts/zoom';
@@ -66,7 +72,6 @@ const time = updated
 </html>
 
 <style>
-  /* one column, after Gavin Nelson's: the header, the tabs, then whatever the page is, a group apart */
   body {
     display: grid;
     gap: var(--group);
@@ -84,7 +89,6 @@ const time = updated
     display: block;
     border-radius: 50%;
   }
-  /* the name and the title under it */
   .who {
     display: grid;
     gap: var(--tight);
@@ -95,30 +99,46 @@ const time = updated
     font-weight: 500;
   }
 
-  /* tabs in the secondary colour; the current one gets a line under it */
   nav {
+    position: relative;
     display: flex;
     gap: var(--gap);
   }
   nav a {
+    padding-bottom: calc(var(--tight) + var(--stroke)); /* room for the indicator */
     color: var(--muted);
     text-decoration: none;
-    padding-bottom: var(--tight);
-    border-bottom: 2px solid transparent; /* always there, so the current tab doesn't shift */
+    transition: color var(--fast);
+  }
+  nav a:hover {
+    color: color-mix(in srgb, var(--muted), var(--fg) 35%);
   }
   nav a[aria-current='page'] {
-    border-bottom-color: currentColor;
+    color: var(--fg);
+  }
+  /* scripts/nav.ts */
+  .indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: var(--stroke);
+    background: var(--fg);
   }
 
-  /* the footer: no rule above it, just more air (this margin plus the body's gap is a --page); when the site was
-     last built, and the signature */
   footer {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: end;
     gap: var(--gap);
-    margin-top: var(--group);
+    margin-top: calc(var(--page) - var(--group));
     color: var(--muted);
+  }
+  .top {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
   }
 </style>

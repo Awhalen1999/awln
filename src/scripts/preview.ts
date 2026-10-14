@@ -1,21 +1,19 @@
-// Link previews: a link with data-preview="/path/to/video.mp4" shows that video in a floating card while it's
-// hovered, or focused from the keyboard. One card serves every link on the page.
-//
-// - It opens after a short rest on the link, and only once the video has a frame, so it never flashes black.
-// - It follows the pointer a touch behind, leaning slightly into the direction it moves.
-// - Near the window's edge it switches to the other side of the pointer.
-// - The card is grizz.fyi's: it fades in and its video settles from 101.8% (.preview in global.css).
+// Hovering or keyboard-focusing a link with data-preview="video.mp4" shows that video in a card that follows the
+// pointer. One card serves every link on the page.
 
-const INTENT = 50; // ms on a link before the card opens, so a cursor passing over doesn't trigger it
-const FOLLOW = 20; // how fast the card closes the gap to the pointer, per second; lower trails further
-const LEAN = 0.002; // degrees of lean per px/s of movement
-const MAX_LEAN = 2.5; // degrees
-const OFFSET = 16; // px between the pointer and the card
-const MARGIN = 8; // px the card keeps from the window's edges
+import { eachPage } from './site';
 
-const links = document.querySelectorAll<HTMLAnchorElement>('a[data-preview]');
+const INTENT = 50; // ms on a link before it opens, so passing over doesn't
+const FOLLOW = 20; // per second; lower trails further
+const LEAN = 0.002; // deg per px/s
+const MAX_LEAN = 2.5; // deg
+const OFFSET = 16; // px from the pointer
+const MARGIN = 8; // px from the window's edges
 
-if (links.length) {
+eachPage(() => {
+  const links = document.querySelectorAll<HTMLAnchorElement>('a[data-preview]');
+  if (!links.length) return;
+
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   const card = document.createElement('div');
@@ -27,9 +25,9 @@ if (links.length) {
   const width = card.offsetWidth;
   const height = card.offsetHeight;
 
-  let x = 0; // where the card is
+  let x = 0;
   let y = 0;
-  let toX = 0; // where it's heading
+  let toX = 0;
   let toY = 0;
   let pointerX = 0;
   let pointerY = 0;
@@ -38,7 +36,7 @@ if (links.length) {
   let timer = 0;
   let current: HTMLAnchorElement | null = null;
 
-  // head for a point, on whichever side of it has room, growing out of the corner nearest the pointer
+  // whichever side of the pointer has room, growing from the corner nearest it
   const aim = (px: number, py: number) => {
     const left = px + OFFSET + width > innerWidth - MARGIN;
     const up = py + OFFSET + height > innerHeight - MARGIN;
@@ -73,15 +71,16 @@ if (links.length) {
   const open = (link: HTMLAnchorElement, px: number, py: number) => {
     current = link;
     aim(px, py);
-    x = toX; // appear in place rather than sliding over from wherever it last closed
+    x = toX; // appear in place, not slide over from where it last closed
     y = toY;
     draw(0);
-    video.play().catch(() => {}); // a refused play leaves the first frame showing
+    video.play().catch(() => {}); // a refused play still shows the first frame
     const show = () => {
       if (current !== link) return;
       card.dataset.open = '';
-      video.dataset.active = ''; // a new video settles in from 101.8%; a repeat is already there
+      video.dataset.active = '';
     };
+    // wait for a frame, so it never flashes black
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) show();
     else video.addEventListener('loadeddata', show, { once: true });
   };
@@ -93,11 +92,11 @@ if (links.length) {
     video.pause();
   };
 
-  // start loading as soon as a link is touched, so the video is ready by the time the card opens
+  // on first touch, so it's ready by the time the card opens
   const load = (link: HTMLAnchorElement) => {
     const src = link.dataset.preview;
     if (!src || video.getAttribute('src') === src) return;
-    delete video.dataset.active;
+    delete video.dataset.active; // so the new video settles in
     video.src = src;
   };
 
@@ -120,7 +119,6 @@ if (links.length) {
 
     link.addEventListener('pointerleave', close);
 
-    // keyboard: open under the link itself
     link.addEventListener('focus', () => {
       if (!link.matches(':focus-visible')) return;
       load(link);
@@ -129,4 +127,6 @@ if (links.length) {
     });
     link.addEventListener('blur', close);
   }
-}
+
+  return close; // the card leaves with the page, but its video would keep playing
+});

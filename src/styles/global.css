@@ -1,40 +1,32 @@
-/* ---------- tokens ---------- */
 :root {
-  /* colour, after Gavin Nelson's: pure black and white that swap with the system theme, and one grey that reads on both */
   color-scheme: light dark;
   --bg: light-dark(#fff, #000);
   --fg: light-dark(#000, #fff);
-  --muted: #a1a1aa; /* secondary text */
+  --muted: #a1a1aa;
 
-  /* type: ABC Diatype, falling back to the system grotesk */
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
-  --text: 15px; /* reading text */
-  --leading: 1.35; /* one line height for everything */
-  --text-lg: 24px; /* the intro */
+  --text: 15px;
+  --text-lg: 24px;
+  --leading: 1.35;
 
-  /* space, after Gavin Nelson's: each step has one job */
-  --tight: 4px; /* a line and the line under it */
-  --gap: 24px; /* between items in a row: the tabs */
-  --block: 32px; /* between blocks: the photo and the name */
-  --group: 48px; /* between groups: the header and what follows */
-  --page: 96px; /* above and below the page */
-  --gutter: 16px; /* off the screen's edges */
-  --col: 600px; /* the column everything sits in */
+  --tight: 4px;
+  --gap: 24px;
+  --block: 32px;
+  --group: 48px;
+  --page: 96px;
+  --gutter: 16px;
+  --col: 600px;
 
-  /* shape, after Apple's Liquid Glass: soft panels, capsule controls; a corner inside a panel is --radius minus the padding */
-  --radius: 16px; /* panels, cards, media, glass */
-  --capsule: 999px; /* small controls and pills */
-
-  /* depth: one hairline for every card edge, so it holds on any background; the lift adds Gavin Nelson's two soft
-     drops under it */
+  --radius: 16px;
+  --stroke: 2px;
   --hairline: color-mix(in srgb, var(--fg) 12%, transparent);
   --lift: 0 0 0 1px var(--hairline), 0 4px 14px -10px rgb(53 53 79 / 0.4), 0 11px 28px -10px rgb(53 53 79 / 0.1);
 
-  /* motion: one curve and three speeds for everything that moves (scripts/zoom.ts reads these too) */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* moves and arrivals: a quick start, a long soft landing */
-  --fast: 160ms; /* hover, press, the preview's fade */
-  --base: 250ms; /* closing, the backdrop, the preview's video fading in */
-  --slow: 350ms; /* opening, the video settling, the hairline growing */
+  /* the scripts read these too */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --fast: 160ms;
+  --base: 250ms;
+  --slow: 350ms;
 }
 
 @font-face {
@@ -44,7 +36,6 @@
   font-display: swap;
 }
 
-/* ---------- base ---------- */
 *,
 *::before,
 *::after {
@@ -52,7 +43,7 @@
 }
 html {
   text-size-adjust: 100%;
-  scrollbar-width: none; /* no scrollbar, so the column never shifts between pages; it still scrolls */
+  scrollbar-width: none; /* so the column doesn't shift between short and long pages */
 }
 body {
   margin: 0;
@@ -65,26 +56,22 @@ p {
   margin: 0;
 }
 
-/* inline links: the text stays as it is, the underline is the secondary colour and turns primary on hover */
 a {
   color: inherit;
   text-decoration-line: underline;
   text-decoration-color: var(--muted);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: var(--stroke);
   text-underline-offset: 3px;
   transition: text-decoration-color var(--fast);
 }
 a:hover {
   text-decoration-color: var(--fg);
 }
-/* the underline is on by default; data-underline="none" turns it off for a link that shows itself another way */
 a[data-underline="none"] {
   text-decoration: none;
 }
 
-/* link previews (scripts/preview.ts). The in and out are grizz.fyi's: the card fades in while its video settles
-   from 101.8% to full size. The movement is ours: the script follows the pointer (translate) and leans into the
-   motion (rotate) */
+/* scripts/preview.ts */
 .preview {
   position: fixed;
   top: 0;
@@ -123,8 +110,7 @@ a[data-underline="none"] {
   scale: 1;
 }
 
-/* click to zoom (scripts/zoom.ts), copied from grizz.fyi. The card wears a hairline that thickens as it grows
-   (the script sets --zoom-border-width), so it reads as the same card at any size */
+/* scripts/zoom.ts, which thickens the hairline as the card grows */
 .zoom-card {
   position: relative;
   display: block;
@@ -171,9 +157,8 @@ html.zoom-active body {
   touch-action: none;
 }
 
-/* the signature (scripts/signature.ts). Each stroke runs on its own delay (--d) and duration (--t) from the SVG,
-   easing in and out like a hand; hidden until its turn, because a stroke that hasn't started still shows its round
-   cap as a dot */
+/* scripts/signature.ts. Each stroke's delay (--d) and duration (--t) are set in the SVG. A stroke stays hidden until
+   its turn, because an unstarted stroke still shows its round cap as a dot */
 .signature {
   display: block;
   width: 112px;
@@ -188,6 +173,16 @@ html.zoom-active body {
 .signature[data-state="waiting"] .pen path {
   animation-play-state: paused;
 }
+.signature[data-state="done"] .pen path {
+  animation: none;
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature .pen path {
+    animation: none;
+    visibility: visible;
+  }
+}
 @keyframes write {
   from {
     stroke-dashoffset: 1;
@@ -197,15 +192,4 @@ html.zoom-active body {
     stroke-dashoffset: 0;
     visibility: visible;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  .signature .pen path {
-    animation: none;
-    visibility: visible;
-  }
-}
-
-/* page to page, browsers that can crossfade the content; the header and nav are identical, so they hold still */
-@view-transition {
-  navigation: auto;
 }

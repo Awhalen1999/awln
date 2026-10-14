@@ -1,8 +1,7 @@
 ---
 import Page from '../layouts/Page.astro';
 
-// After ped.ro: each line opens with the part that matters, and the filler after it stays blurred.
-// A lead is HTML, so it can hold a link.
+// after ped.ro: a lead (HTML, so it can hold a link), then filler that stays blurred
 const lines = [
   {
     lead: "Hey! I'm Alex",
@@ -33,24 +32,23 @@ const lines = [
     <p class="intro">
       {
         lines.map(({ lead, filler }, i) => (
-          // lead and filler touch: the filler carries its own leading space or punctuation
+          // no space between lead and filler: the filler brings its own space or punctuation
           <><span class="line" style={`--i: ${i}`}><span class="lead" set:html={lead} /><span class="filler">{filler}</span></span>{' '}</>
         ))
       }
     </p>
-    <!-- placeholder: this will cycle through work, after grizz.fyi -->
+    <!-- placeholder: will cycle through work, like grizz.fyi -->
     <button class="reel" data-zoom aria-label="Expand preview">
       <span class="zoom-card"><video src="/videos/placeholder.mp4" autoplay muted loop playsinline aria-hidden="true"></video></span>
     </button>
   </main>
+  <!-- autoplay ignores reduced motion -->
+  <script is:inline data-astro-rerun>
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const video of document.querySelectorAll('video')) video.pause();
+    }
+  </script>
 </Page>
-
-<script>
-  // autoplay ignores reduced motion, so stop it here for people who asked for less
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    for (const video of document.querySelectorAll('video')) video.pause();
-  }
-</script>
 
 <style>
   main {
@@ -58,15 +56,12 @@ const lines = [
     gap: var(--group);
   }
 
-  /* one centred paragraph; sections run straight into each other */
   .intro {
     text-align: center;
     font-size: var(--text-lg);
     font-weight: 500;
     letter-spacing: -0.01em;
   }
-
-  /* ped.ro's numbers: a hair of blur on everything, 6px on the filler, each line fading in .16s after the last */
   .line {
     filter: blur(0.25px);
     animation: show 0.6s both;
@@ -79,18 +74,17 @@ const lines = [
   }
   @media (min-width: 640px) {
     .lead {
-      white-space: nowrap; /* a lead moves to the next line whole */
+      white-space: nowrap;
     }
   }
 
-  /* the reel: a button that holds the card's place, so it can be pressed to zoom (scripts/zoom.ts) */
   .reel {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     padding: 0;
     border: 0;
-    border-radius: var(--radius); /* so the focus ring follows the card's corners */
+    border-radius: var(--radius); /* for the focus ring */
     background: none;
     cursor: zoom-in;
   }

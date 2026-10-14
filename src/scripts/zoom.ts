@@ -1,22 +1,16 @@
-// Click to zoom, copied from grizz.fyi. Press a card and it sinks to 97%; let go and it glides to the middle of
-// the screen over a dimmed, lightly blurred page. Press it again to sink it, let go and it glides home. Drift off
-// a card while pressing and it settles back. The card itself moves (it isn't copied), so a video keeps playing.
+// Click to zoom, after grizz.fyi. Pressing sinks the card, releasing glides it to the centre; press and release again
+// to send it home. The card itself moves, so a video keeps playing. Escape and the keyboard work too.
 //
 // Markup: <button data-zoom><span class="zoom-card">…media…</span></button>
-// Two additions to Grizz's: Escape closes it, and Enter or Space work it from the keyboard.
 
-// the curve and the speeds are the motion tokens in global.css, so this script and the CSS never disagree
-const tokens = getComputedStyle(document.documentElement);
-const ms = (name: string) => {
-  const value = tokens.getPropertyValue(name).trim(); // '160ms' as written, '.16s' once the build minifies it
-  return Number.parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
-};
+import { eachPage, ms } from './site';
+
 const EASE = 'var(--ease-out)';
-const PRESS = ms('--fast'); // to sink, on plain 'ease'
+const PRESS = ms('--fast'); // on plain 'ease'
 const OPEN = ms('--slow');
 const CLOSE = ms('--base');
-const RESIZE = ms('--fast'); // to re-centre if the window changes while open
-const PRESSED = 0.97; // size while pressed
+const RESIZE = ms('--fast');
+const PRESSED = 0.97; // scale
 const SLOP = 8; // px a press can drift and still count as a click
 const SIZE = 0.7; // of the window, each way
 const SCROLL_KEYS = new Set([
@@ -34,9 +28,10 @@ const SCROLL_KEYS = new Set([
 type Box = { top: number; left: number; width: number; height: number };
 type State = 'idle' | 'pressing' | 'opening' | 'open' | 'closePressing' | 'closing';
 
-const triggers = document.querySelectorAll<HTMLElement>('[data-zoom]');
+eachPage(() => {
+  const triggers = document.querySelectorAll<HTMLElement>('[data-zoom]');
+  if (!triggers.length) return;
 
-if (triggers.length) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
 
@@ -45,15 +40,15 @@ if (triggers.length) {
   document.body.append(backdrop);
 
   let state: State = 'idle';
-  let trigger: HTMLElement | null = null; // the button that stays in the page, holding the card's place
-  let card: HTMLElement | null = null; // the card that moves
+  let trigger: HTMLElement | null = null; // stays in the page, holding the card's place
+  let card: HTMLElement | null = null;
   let pressedAt = 0;
   let startX = 0;
   let startY = 0;
   let moved = false;
   let timer = 0;
 
-  const px = (n: number) => Math.round(n * devicePixelRatio) / devicePixelRatio; // land on whole device pixels
+  const px = (n: number) => Math.round(n * devicePixelRatio) / devicePixelRatio; // whole device pixels
   const time = (ms: number) => (reduce.matches ? 0 : ms);
   const boxOf = (el: Element): Box => {
     const { top, left, width, height } = el.getBoundingClientRect();
@@ -71,7 +66,6 @@ if (triggers.length) {
     return { top: px((innerHeight - height) / 2), left: px((innerWidth - width) / 2), width, height };
   };
 
-  // move the card to a box, animating over ms (0 jumps)
   const go = (box: Box, ms: number, ease: string) => {
     if (!card) return;
     const t = time(ms);
@@ -84,19 +78,13 @@ if (triggers.length) {
     card.style.height = `${px(box.height)}px`;
   };
 
-  // nothing scrolls while a card is out
-  const hold = (event: Event) => event.preventDefault();
-  const holdKeys = (event: KeyboardEvent) => {
-    if (SCROLL_KEYS.has(event.key)) event.preventDefault();
-  };
-  const lock = (on: boolean) => {
-    const method = on ? addEventListener : removeEventListener;
-    method('wheel', hold, { passive: false });
-    method('touchmove', hold, { passive: false });
-    method('keydown', holdKeys);
+  const grow = (home: Box, ms: number) => {
+    if (!card) return;
+    const box = centred(home);
+    card.style.setProperty('--zoom-border-width', `${Math.max(1, box.width / home.width)}px`);
+    go(box, ms, EASE);
   };
 
-  // pin the card exactly where it sits, so it can leave the page's flow without jumping
   const pin = (from: HTMLElement) => {
     const el = from.firstElementChild;
     if (!(el instanceof HTMLElement)) return false;
@@ -106,7 +94,7 @@ if (triggers.length) {
     el.classList.add('zoomed');
     go(box, 0, EASE);
     el.getBoundingClientRect(); // commit the pinned box before anything animates
-    lock(true);
+    listen(true);
     return true;
   };
 
@@ -120,23 +108,21 @@ if (triggers.length) {
     go(sunk(boxOf(card)), PRESS, 'ease');
   };
 
-  // let go: finish sinking if the press was quick, then glide to the middle
   const open = () => {
-    if (!trigger || !card) return;
+    if (!trigger) return;
     state = 'opening';
     const home = boxOf(trigger);
     backdrop.dataset.open = '';
     root.classList.add('zoom-active');
     trigger.setAttribute('aria-expanded', 'true');
     const glide = () => {
-      if (state !== 'opening' || !card) return;
-      const box = centred(home);
-      card.style.setProperty('--zoom-border-width', `${Math.max(1, box.width / home.width)}px`); // the hairline grows with it
-      go(box, OPEN, EASE);
+      if (state !== 'opening') return;
+      grow(home, OPEN);
       timer = window.setTimeout(() => {
         if (state === 'opening') state = 'open';
       }, time(OPEN));
     };
+    // a quick press finishes sinking first
     const rest = pressedAt ? Math.max(0, PRESS - (performance.now() - pressedAt)) : 0;
     if (rest > 0) {
       go(sunk(home), rest, 'ease');
@@ -144,7 +130,6 @@ if (triggers.length) {
     } else glide();
   };
 
-  // pressing an open card sinks it in place, ready to go home on release
   const sinkOpen = () => {
     if (!card) return;
     state = 'closePressing';
@@ -159,10 +144,9 @@ if (triggers.length) {
     trigger = card = null;
     pressedAt = 0;
     state = 'idle';
-    lock(false);
+    listen(false);
   };
 
-  // glide home into the slot, then let go of everything
   const close = () => {
     if (!trigger || !card) return;
     clearTimeout(timer);
@@ -174,6 +158,31 @@ if (triggers.length) {
     root.classList.remove('zoom-active');
     trigger.setAttribute('aria-expanded', 'false');
     timer = window.setTimeout(reset, time(CLOSE));
+  };
+
+  // while a card is out: nothing scrolls, any press sinks it and its release sends it home
+  const block = (event: Event) => event.preventDefault();
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && state !== 'closing') close();
+    else if (SCROLL_KEYS.has(event.key)) event.preventDefault();
+  };
+  const onDown = () => {
+    if (state === 'open') sinkOpen();
+  };
+  const onUp = () => {
+    if (state === 'closePressing') close();
+  };
+  const onResize = () => {
+    if (state === 'open' && trigger) grow(boxOf(trigger), RESIZE);
+  };
+  const listen = (on: boolean) => {
+    const method = on ? addEventListener : removeEventListener;
+    method('wheel', block, { passive: false });
+    method('touchmove', block, { passive: false });
+    method('keydown', onKey);
+    method('pointerdown', onDown);
+    method('pointerup', onUp);
+    method('resize', onResize);
   };
 
   for (const el of triggers) {
@@ -191,7 +200,7 @@ if (triggers.length) {
       const r = el.getBoundingClientRect();
       const off =
         event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
-      if (off) close(); // dragged off the card: settle back
+      if (off) close();
     });
 
     el.addEventListener('pointerup', () => {
@@ -201,7 +210,7 @@ if (triggers.length) {
       if (state === 'pressing') close();
     });
 
-    // the keyboard gets the same zoom without the press (pointer clicks have detail > 0 and are handled above)
+    // keyboard clicks only (detail 0); pointer clicks are handled above
     el.addEventListener('click', (event) => {
       if (event.detail !== 0) return;
       if (state === 'idle' && pin(el)) open();
@@ -209,21 +218,5 @@ if (triggers.length) {
     });
   }
 
-  // while open, any press sinks the card and its release sends it home
-  addEventListener('pointerdown', () => {
-    if (state === 'open') sinkOpen();
-  });
-  addEventListener('pointerup', () => {
-    if (state === 'closePressing') close();
-  });
-  addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && state !== 'idle' && state !== 'closing') close();
-  });
-  addEventListener('resize', () => {
-    if (state !== 'open' || !trigger || !card) return;
-    const home = boxOf(trigger);
-    const box = centred(home);
-    card.style.setProperty('--zoom-border-width', `${Math.max(1, box.width / home.width)}px`);
-    go(box, RESIZE, EASE);
-  });
-}
+  return () => listen(false);
+});
