@@ -1,6 +1,7 @@
 ---
 import photo from '../assets/alex.png';
 import diatype from '../assets/fonts/ABCDiatype-Bold.woff2?url';
+import Signature from '../assets/signature.svg';
 import '../styles/global.css';
 
 interface Props {
@@ -15,6 +16,20 @@ const tabs = [
   { href: '/work', label: 'Work' },
 ];
 const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' and '/work' are the same tab
+
+// stamped when the site is built, in St. John's time
+const updated = new Date();
+const zone = { timeZone: 'America/St_Johns' } as const;
+const date = updated
+  .toLocaleDateString('en-US', { ...zone, month: 'short', day: 'numeric', year: 'numeric' })
+  .replace(',', '');
+const month = updated.toLocaleDateString('en-US', { ...zone, month: 'long' });
+const day = updated.toLocaleDateString('en-US', { ...zone, day: 'numeric' });
+const onThisDay = `https://www.onthisday.com/day/${month.toLowerCase()}/${day}`; // the date links to that day in history
+const time = updated
+  .toLocaleTimeString('en-US', { ...zone, hour: 'numeric', minute: '2-digit' })
+  .replace(/\s/, '')
+  .toLowerCase();
 ---
 
 <!doctype html>
@@ -38,8 +53,14 @@ const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' and '/work'
       {tabs.map(({ href, label }) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
     </nav>
     <slot />
+    <footer>
+      <p>Last updated <a href={onThisDay} target="_blank" data-underline="none"><time datetime={updated.toISOString()}>{date}</time></a> at {time}</p>
+      <Signature class="signature" role="img" aria-label="Alex Whalen" />
+    </footer>
     <script>
       import '../scripts/preview';
+      import '../scripts/signature';
+      import '../scripts/zoom';
     </script>
   </body>
 </html>
@@ -87,5 +108,17 @@ const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' and '/work'
   }
   nav a[aria-current='page'] {
     border-bottom-color: currentColor;
+  }
+
+  /* the footer: no rule above it, just more air (this margin plus the body's gap is a --page); when the site was
+     last built, and the signature */
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--gap);
+    margin-top: var(--group);
+    color: var(--muted);
   }
 </style>

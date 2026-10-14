@@ -14,7 +14,7 @@ const lines = [
       ', et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.',
   },
   {
-    lead: 'I write software at Enaimco',
+    lead: 'I write software at <a href="https://enaimco.com" target="_blank">Enaimco</a>',
     filler: '. Ex ea commodo consequat, duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
   },
   {
@@ -22,7 +22,7 @@ const lines = [
     filler: '. Dolore eu fugiat nulla pariatur, excepteur sint occaecat cupidatat non proident, sunt in culpa qui.',
   },
   {
-    lead: "You can find me on 𝕏 but I don't post much",
+    lead: `You can find me on <a href="https://x.com/awln_post" target="_blank" aria-label="awln_post on X">𝕏</a> but I don't post much`,
     filler: '. Officia deserunt mollit anim id est laborum, sed ut perspiciatis unde omnis iste.',
   },
 ];
@@ -38,10 +38,26 @@ const lines = [
         ))
       }
     </p>
+    <!-- placeholder: this will cycle through work, after grizz.fyi -->
+    <button class="reel" data-zoom aria-label="Expand preview">
+      <span class="zoom-card"><video src="/videos/placeholder.mp4" autoplay muted loop playsinline aria-hidden="true"></video></span>
+    </button>
   </main>
 </Page>
 
+<script>
+  // autoplay ignores reduced motion, so stop it here for people who asked for less
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const video of document.querySelectorAll('video')) video.pause();
+  }
+</script>
+
 <style>
+  main {
+    display: grid;
+    gap: var(--group);
+  }
+
   /* one centred paragraph; sections run straight into each other */
   .intro {
     text-align: center;
@@ -65,6 +81,28 @@ const lines = [
     .lead {
       white-space: nowrap; /* a lead moves to the next line whole */
     }
+  }
+
+  /* the reel: a button that holds the card's place, so it can be pressed to zoom (scripts/zoom.ts) */
+  .reel {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius); /* so the focus ring follows the card's corners */
+    background: none;
+    cursor: zoom-in;
+  }
+  .reel .zoom-card {
+    width: 100%;
+    height: 100%;
+  }
+  .reel video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   @keyframes show {

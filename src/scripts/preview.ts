@@ -4,7 +4,7 @@
 // - It opens after a short rest on the link, and only once the video has a frame, so it never flashes black.
 // - It follows the pointer a touch behind, leaning slightly into the direction it moves.
 // - Near the window's edge it switches to the other side of the pointer.
-// - It opens and closes with the site's pop (.pop in global.css).
+// - The card is grizz.fyi's: it fades in and its video settles from 101.8% (.preview in global.css).
 
 const INTENT = 50; // ms on a link before the card opens, so a cursor passing over doesn't trigger it
 const FOLLOW = 20; // how fast the card closes the gap to the pointer, per second; lower trails further
@@ -19,7 +19,7 @@ if (links.length) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
   const card = document.createElement('div');
-  card.className = 'preview pop';
+  card.className = 'preview';
   card.setAttribute('aria-hidden', 'true');
   const video = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true });
   card.append(video);
@@ -78,7 +78,9 @@ if (links.length) {
     draw(0);
     video.play().catch(() => {}); // a refused play leaves the first frame showing
     const show = () => {
-      if (current === link) card.dataset.open = '';
+      if (current !== link) return;
+      card.dataset.open = '';
+      video.dataset.active = ''; // a new video settles in from 101.8%; a repeat is already there
     };
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) show();
     else video.addEventListener('loadeddata', show, { once: true });
@@ -94,7 +96,9 @@ if (links.length) {
   // start loading as soon as a link is touched, so the video is ready by the time the card opens
   const load = (link: HTMLAnchorElement) => {
     const src = link.dataset.preview;
-    if (src && video.getAttribute('src') !== src) video.src = src;
+    if (!src || video.getAttribute('src') === src) return;
+    delete video.dataset.active;
+    video.src = src;
   };
 
   for (const link of links) {

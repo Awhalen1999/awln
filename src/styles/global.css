@@ -25,16 +25,16 @@
   --radius: 16px; /* panels, cards, media, glass */
   --capsule: 999px; /* small controls and pills */
 
-  /* depth: a hairline to hold the edge on any background, then Gavin Nelson's two soft drops */
-  --lift:
-    0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent), 0 4px 14px -10px rgb(53 53 79 / 0.4),
-    0 11px 28px -10px rgb(53 53 79 / 0.1);
+  /* depth: one hairline for every card edge, so it holds on any background; the lift adds Gavin Nelson's two soft
+     drops under it */
+  --hairline: color-mix(in srgb, var(--fg) 12%, transparent);
+  --lift: 0 0 0 1px var(--hairline), 0 4px 14px -10px rgb(53 53 79 / 0.4), 0 11px 28px -10px rgb(53 53 79 / 0.1);
 
-  /* motion: one way in, one way out, both between 95% and 100%. In rises to 101% at 135ms and settles at 300ms:
-     a single overshoot, eased flat at both ends, so it pops without wobbling. Out is its sibling, accelerating away */
-  --pop-in: 0.3s linear(0, 0.551, 0.9, 1.095, 1.179, 1.2, 1.196, 1.172, 1.133, 1.086, 1.042, 1.011, 1);
-  --pop-out: 0.15s cubic-bezier(0.4, 0, 1, 1);
-  --pop-fade: 0.05s ease-out; /* opacity, both ways: softens the first frame, too short to read as a fade */
+  /* motion: one curve and three speeds for everything that moves (scripts/zoom.ts reads these too) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* moves and arrivals: a quick start, a long soft landing */
+  --fast: 160ms; /* hover, press, the preview's fade */
+  --base: 250ms; /* closing, the backdrop, the preview's video fading in */
+  --slow: 350ms; /* opening, the video settling, the hairline growing */
 }
 
 @font-face {
@@ -72,35 +72,19 @@ a {
   text-decoration-color: var(--muted);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
-  transition: text-decoration-color 0.15s;
+  transition: text-decoration-color var(--fast);
 }
 a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--fg);
+}
+/* the underline is on by default; data-underline="none" turns it off for a link that shows itself another way */
+a[data-underline="none"] {
+  text-decoration: none;
 }
 
-/* pop: the standard way anything opens and closes. Set data-open to open it. Only scale and opacity move, so
-   it stays cheap; with reduced motion it just fades */
-.pop {
-  opacity: 0;
-  scale: 0.95;
-  transition:
-    opacity var(--pop-fade),
-    scale var(--pop-out);
-}
-.pop[data-open] {
-  opacity: 1;
-  scale: 1;
-  transition:
-    opacity var(--pop-fade),
-    scale var(--pop-in);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pop {
-    scale: 1;
-  }
-}
-
-/* link previews (scripts/preview.ts): one card that follows the pointer; the script sets its translate and rotate */
+/* link previews (scripts/preview.ts). The in and out are grizz.fyi's: the card fades in while its video settles
+   from 101.8% to full size. The movement is ours: the script follows the pointer (translate) and leans into the
+   motion (rotate) */
 .preview {
   position: fixed;
   top: 0;
@@ -108,16 +92,117 @@ a:hover {
   z-index: 10;
   width: 320px;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
   overflow: hidden;
+  border-radius: var(--radius);
   box-shadow: var(--lift);
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fast),
+    visibility var(--fast);
+}
+.preview[data-open] {
+  opacity: 1;
+  visibility: visible;
 }
 .preview video {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  scale: 1.018;
+  transition:
+    opacity var(--base),
+    scale var(--slow) var(--ease-out);
+}
+.preview video[data-active] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* click to zoom (scripts/zoom.ts), copied from grizz.fyi. The card wears a hairline that thickens as it grows
+   (the script sets --zoom-border-width), so it reads as the same card at any size */
+.zoom-card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius);
+}
+.zoom-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: var(--zoom-border-width, 1px) solid var(--hairline);
+  border-radius: inherit;
+  pointer-events: none;
+  transition: border-width var(--slow);
+}
+.zoom-card.zoomed {
+  position: fixed;
+  z-index: 20;
+  will-change: top, left, width, height, transform;
+}
+.zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.42));
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--base);
+}
+.zoom-backdrop[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+html.zoom-active,
+html.zoom-active * {
+  cursor: zoom-out;
+}
+html.zoom-active,
+html.zoom-active body {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+/* the signature (scripts/signature.ts). Each stroke runs on its own delay (--d) and duration (--t) from the SVG,
+   easing in and out like a hand; hidden until its turn, because a stroke that hasn't started still shows its round
+   cap as a dot */
+.signature {
+  display: block;
+  width: 112px;
+  height: auto;
+  color: var(--fg);
+}
+.signature .pen path {
+  visibility: hidden;
+  stroke-dasharray: 1;
+  animation: write var(--t) var(--d) cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+.signature[data-state="waiting"] .pen path {
+  animation-play-state: paused;
+}
+@keyframes write {
+  from {
+    stroke-dashoffset: 1;
+    visibility: visible;
+  }
+  to {
+    stroke-dashoffset: 0;
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signature .pen path {
+    animation: none;
+    visibility: visible;
+  }
 }
 
 /* page to page, browsers that can crossfade the content; the header and nav are identical, so they hold still */
