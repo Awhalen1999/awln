@@ -1,0 +1,46 @@
+/* ---------- tokens ---------- */
+:root {
+  /* colour, after Gavin Nelson's: pure black and white that swap with the system theme, and one grey that reads on both */
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #000);
+  --fg: light-dark(#000, #fff);
+  --muted: #a1a1aa; /* secondary text */
+
+  /* type: ABC Diatype, falling back to the system grotesk */
+  --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
+  --text: 15px; /* reading text */
+  --leading: 1.5;
+  --text-lg: 24px; /* the intro */
+  --leading-tight: 1.2;
+
+  /* space */
+  --gutter: 16px; /* off the screen's edges */
+  --col: 600px; /* the column everything sits in */
+}
+
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("../assets/fonts/ABCDiatype-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--text) / var(--leading) var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+p {
+  margin: 0;
+}
