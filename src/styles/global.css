@@ -11,9 +11,13 @@
   --text: 15px; /* reading text */
   --leading: 1.5;
   --text-lg: 24px; /* the intro */
-  --leading-tight: 1.2;
+  --leading-tight: 1.35;
 
-  /* space */
+  /* space, after Gavin Nelson's: each step has one job */
+  --tight: 4px; /* a line and the line under it */
+  --block: 32px; /* between blocks: the photo and the name */
+  --group: 48px; /* between groups: the header and what follows */
+  --page: 96px; /* above and below the page */
   --gutter: 16px; /* off the screen's edges */
   --col: 600px; /* the column everything sits in */
 }

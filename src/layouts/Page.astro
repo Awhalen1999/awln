@@ -1,4 +1,5 @@
 ---
+import photo from '../assets/alex.png';
 import diatype from '../assets/fonts/ABCDiatype-Bold.woff2?url';
 import '../styles/global.css';
 
@@ -20,6 +21,36 @@ const { title = 'Alex Whalen', description = 'Alex Whalen loves building things 
     <link rel="preload" href={diatype} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
+    <header>
+      <img src={photo.src} alt="" width="32" height="32" />
+      <h1>Alex Whalen</h1>
+    </header>
     <slot />
   </body>
 </html>
+
+<style>
+  /* one column, after Gavin Nelson's: the page, then the header, then whatever the page is */
+  body {
+    max-width: calc(var(--col) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--page) var(--gutter);
+  }
+
+  header {
+    display: grid;
+    justify-items: start;
+    gap: var(--block);
+    margin-bottom: var(--group);
+  }
+  img {
+    display: block;
+    border-radius: 50%;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--text);
+    line-height: var(--leading);
+    font-weight: 500;
+  }
+</style>

@@ -5,25 +5,25 @@ import Page from '../layouts/Page.astro';
 const lines = [
   {
     lead: "Hey! I'm Alex",
-    filler:
-      ' Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+    filler: ' Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.',
   },
   {
     lead: 'I love building things on the internet',
     filler:
-      ', ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse.',
+      ', et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.',
   },
   {
     lead: "Right now, I'm working at Enaimco",
-    filler:
-      '. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem.',
+    filler: '. Ex ea commodo consequat, duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
   },
   {
     lead: "I live in St. John's, NL",
-    filler:
-      '. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores.',
+    filler: '. Dolore eu fugiat nulla pariatur, excepteur sint occaecat cupidatat non proident, sunt in culpa qui.',
   },
-  { lead: 'You can find me on 𝕏', filler: ' Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet.' },
+  {
+    lead: 'You can find me on 𝕏',
+    filler: ' Officia deserunt mollit anim id est laborum, sed ut perspiciatis unde omnis iste.',
+  },
 ];
 ---
 
@@ -41,14 +41,8 @@ const lines = [
 </Page>
 
 <style>
-  main {
-    padding: 134px var(--gutter);
-  }
-
   /* one centred paragraph; sections run straight into each other */
   .intro {
-    max-width: var(--col);
-    margin-inline: auto;
     text-align: center;
     font-size: var(--text-lg);
     line-height: var(--leading-tight);
@@ -70,11 +64,6 @@ const lines = [
   @media (min-width: 640px) {
     .lead {
       white-space: nowrap; /* a lead moves to the next line whole */
-    }
-  }
-  @media (max-width: 520px) {
-    main {
-      padding-block: 96px;
     }
   }
 
