@@ -9,9 +9,8 @@
   /* type: ABC Diatype, falling back to the system grotesk */
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
   --text: 15px; /* reading text */
-  --leading: 1.5;
+  --leading: 1.35; /* one line height for everything */
   --text-lg: 24px; /* the intro */
-  --leading-tight: 1.35;
 
   /* space, after Gavin Nelson's: each step has one job */
   --tight: 4px; /* a line and the line under it */

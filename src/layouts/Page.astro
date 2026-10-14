@@ -8,7 +8,7 @@ interface Props {
   description?: string;
 }
 
-const { title = 'Alex Whalen', description = 'Alex Whalen loves building things on the internet.' } = Astro.props;
+const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the internet.' } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,7 +23,10 @@ const { title = 'Alex Whalen', description = 'Alex Whalen loves building things 
   <body>
     <header>
       <img src={photo.src} alt="" width="32" height="32" />
-      <h1>Alex Whalen</h1>
+      <div class="who">
+        <h1>Alex Whalen</h1>
+        <p>Software Developer</p>
+      </div>
     </header>
     <slot />
   </body>
@@ -47,10 +50,14 @@ const { title = 'Alex Whalen', description = 'Alex Whalen loves building things 
     display: block;
     border-radius: 50%;
   }
+  /* the name and the title under it */
+  .who {
+    display: grid;
+    gap: var(--tight);
+  }
   h1 {
     margin: 0;
-    font-size: var(--text);
-    line-height: var(--leading);
+    font: inherit;
     font-weight: 500;
   }
 </style>
