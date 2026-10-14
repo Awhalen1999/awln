@@ -37,6 +37,7 @@
 }
 html {
   text-size-adjust: 100%;
+  scrollbar-width: none; /* no scrollbar, so the column never shifts between pages; it still scrolls */
 }
 body {
   margin: 0;
