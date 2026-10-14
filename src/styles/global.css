@@ -14,6 +14,7 @@
 
   /* space, after Gavin Nelson's: each step has one job */
   --tight: 4px; /* a line and the line under it */
+  --gap: 24px; /* between items in a row: the tabs */
   --block: 32px; /* between blocks: the photo and the name */
   --group: 48px; /* between groups: the header and what follows */
   --page: 96px; /* above and below the page */
@@ -46,4 +47,9 @@ body {
 }
 p {
   margin: 0;
+}
+
+/* page to page, browsers that can crossfade the content; the header and nav are identical, so they hold still */
+@view-transition {
+  navigation: auto;
 }

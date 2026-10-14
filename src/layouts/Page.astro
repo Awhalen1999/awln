@@ -9,6 +9,12 @@ interface Props {
 }
 
 const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the internet.' } = Astro.props;
+
+const tabs = [
+  { href: '/', label: 'Gist' },
+  { href: '/work', label: 'Work' },
+];
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' and '/work' are the same tab
 ---
 
 <!doctype html>
@@ -28,13 +34,18 @@ const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the i
         <p>Software Developer</p>
       </div>
     </header>
+    <nav>
+      {tabs.map(({ href, label }) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
+    </nav>
     <slot />
   </body>
 </html>
 
 <style>
-  /* one column, after Gavin Nelson's: the page, then the header, then whatever the page is */
+  /* one column, after Gavin Nelson's: the header, the tabs, then whatever the page is, a group apart */
   body {
+    display: grid;
+    gap: var(--group);
     max-width: calc(var(--col) + 2 * var(--gutter));
     margin-inline: auto;
     padding: var(--page) var(--gutter);
@@ -44,7 +55,6 @@ const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the i
     display: grid;
     justify-items: start;
     gap: var(--block);
-    margin-bottom: var(--group);
   }
   img {
     display: block;
@@ -59,5 +69,20 @@ const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the i
     margin: 0;
     font: inherit;
     font-weight: 500;
+  }
+
+  /* tabs in the secondary colour; the current one gets a line under it */
+  nav {
+    display: flex;
+    gap: var(--gap);
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding-bottom: var(--tight);
+    border-bottom: 2px solid transparent; /* always there, so the current tab doesn't shift */
+  }
+  nav a[aria-current='page'] {
+    border-bottom-color: currentColor;
   }
 </style>
