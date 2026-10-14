@@ -1,0 +1,42 @@
+---
+// My name as a banjo (scripts/name.ts): each letter is a key and a string, and a speaker beside it turns the sound on.
+// Not in use yet; to use it, swap it in for the plain <h1> in pages/index.astro.
+---
+
+<h1 aria-label="Alex Whalen">
+  <span class="keys" role="button" tabindex="0" aria-pressed="false" aria-label="Strum my name">
+    {[...'Alex Whalen'].map(c => c === ' ' ? ' ' : <span class="key" aria-hidden="true">{c}</span>)}
+  </span>
+  <button type="button" class="speaker" aria-pressed="false" aria-label="Sound">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3.5 9.5H7l4.5-4v13L7 14.5H3.5z" />
+      <g class="waves"><path d="M15 9.5a3.5 3.5 0 0 1 0 5" /><path d="M17.5 7a7 7 0 0 1 0 10" /></g>
+      <path class="cut" d="M4 4l16 16" pathLength="1" />
+      <path class="slash" d="M4 4l16 16" pathLength="1" />
+    </svg>
+  </button>
+</h1>
+
+<style>
+  h1 { display: flex; align-items: center; }
+  .keys { cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom; }
+  .key { display: inline-block; }
+  /* The sound toggle, after liam.cv: a speaker, struck through while muted. Sound starts off, so with a mouse it
+     shows whenever you're on the name, to say the letters can sound; on touch it's always there. Its 44px hit area
+     overhangs the line, so it moves nothing. */
+  .speaker { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -10px; color: var(--ink-2); }
+  .speaker svg { width: 16px; height: 16px; overflow: visible; }
+  .speaker .waves { transition: opacity .18s; }
+  .speaker .cut { stroke: var(--bg); stroke-width: 4; } /* clears the speaker under the slash */
+  .speaker :is(.slash, .cut) { stroke-dasharray: 1 1.1; transition: stroke-dashoffset .18s ease-out; }
+  .speaker[aria-pressed="false"] .waves { opacity: 0; }
+  .speaker[aria-pressed="true"] :is(.slash, .cut) { stroke-dashoffset: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .speaker { opacity: 0; transition: opacity .42s; }
+    h1:is(:hover, :focus-within) .speaker { opacity: 1; transition-duration: .15s; }
+  }
+</style>
+
+<script>
+  import '../scripts/name';
+</script>

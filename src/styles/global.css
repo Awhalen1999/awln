@@ -2,14 +2,22 @@
 :root {
   /* colour: warm paper, one near-black ink */
   --bg: #f4f1ea;
-  --ink: #030712;   /* the name, the signature */
-  --ink-2: #555;    /* reading text */
+  --ink: #030712;     /* the name */
+  --ink-2: #555;      /* reading text */
+  --muted: #a1a1aa;   /* the tabs */
   --hair: rgb(3 7 18 / .12);
   --line: color-mix(in srgb, var(--ink) 22%, transparent); /* the scrollbar */
-  --sun: #eab308; --moon: #718599; /* theme glyphs */
+  --surface: #eeeae2; /* raised things, a shade under the paper */
   --select: #fedbbd; --on-select: #030712; /* selected text, the same in both themes */
 
-  /* type: one reading size, after Gavin Nelson's; the name steps up in weight, not size */
+  /* glass: frosted paper. A tint of the page over an 8px blur, glints on the rim (top-left bright, bottom-right
+     softer), a faint inner glow, then the lift. Where it can, glass.ts also bends the backdrop at the rim. */
+  --glass: color-mix(in srgb, var(--bg) 60%, transparent);
+  --glass-edge: inset 1px 1px 0 -.5px rgb(255 255 255 / .9), inset -1px -1px 0 -.5px rgb(255 255 255 / .7),
+    inset 0 0 0 1px rgb(255 255 255 / .35), inset 0 0 14px rgb(255 255 255 / .25),
+    0 0 0 1px rgb(3 7 18 / .05), 0 6px 20px -4px rgb(0 0 0 / .1), 0 20px 40px -12px rgb(0 0 0 / .1);
+
+  /* type: one reading size, after Gavin Nelson's, in Inter; the name steps up in weight, not size */
   --sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --text: 15px;    /* everything you read */
   --text-sm: 13px; /* asides */
@@ -19,13 +27,13 @@
   --tight: 4px;   /* a line and the line under it */
   --gap: 24px;    /* off the screen's edges, all around */
   --block: 32px;  /* between blocks: photo, name, paragraphs */
+  --group: 48px;  /* between groups: the name, the tabs, the section */
   --page: 96px;   /* above and below the page */
-  --col: 548px;   /* the text column */
-  --radius: 12px; /* floating cards */
+  --col: 608px;   /* the text column, after Gavin Nelson's */
+  --wide: 832px;  /* media and grids break out to this, centred on the column (Gavin's Explorations) */
+  --radius: 12px;    /* small cards */
+  --radius-lg: 24px; /* glass panels */
 
-  /* motion */
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --pen: cubic-bezier(.45, 0, .55, 1); /* a hand's stroke: the signature */
   color-scheme: light;
 }
 /* Dark: the same two colours, swapped. Set before first paint by the inline script in <head>. */
@@ -33,8 +41,12 @@
   --bg: #030712;
   --ink: #f4f1ea;
   --ink-2: #bbb;
+  --muted: #71717a;
   --hair: rgb(244 241 234 / .14);
-  --sun: #e8c547; --moon: #f4f1ea;
+  --surface: #0c111c;
+  --glass-edge: inset 1px 1px 0 -.5px rgb(255 255 255 / .35), inset -1px -1px 0 -.5px rgb(255 255 255 / .2),
+    inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 0 14px rgb(255 255 255 / .04),
+    0 6px 20px -4px rgb(0 0 0 / .5), 0 20px 40px -12px rgb(0 0 0 / .5);
   color-scheme: dark;
 }
 
@@ -49,13 +61,27 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 ::selection { background: var(--select); color: var(--on-select); }
 :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
+/* ---------- glass: frosted panels; glass.ts adds the lens (--lens) where the browser can ---------- */
+.glass {
+  background: var(--glass); box-shadow: var(--glass-edge); border-radius: var(--radius-lg);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px) var(--lens,);
+}
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); } }
+
 /* ---------- the page ---------- */
-main { max-width: calc(var(--col) + 2 * var(--gap)); margin: 0 auto; padding: var(--page) var(--gap); }
+/* Two widths, both centred: everything sits in the text column; anything with class="wide" breaks out to --wide.
+   On a narrow screen both are just the screen, less --gap at the edges. */
+main {
+  display: grid; max-width: calc(var(--wide) + 2 * var(--gap)); margin: 0 auto; padding: var(--page) var(--gap);
+  grid-template-columns: [wide-start] minmax(0, 1fr) [col-start] min(var(--col), 100%) [col-end] minmax(0, 1fr) [wide-end];
+}
+main > * { grid-column: col; }
+main > .wide { grid-column: wide; }
 /* a portrait above the name, round. The file is the pixel art blown up 4× with hard edges, so scaling it down
    stays crisp at any size or screen density. */
 .photo { display: block; width: 32px; height: 32px; margin-bottom: var(--block); border-radius: 50%; }
 /* the name with its tagline under it, held tight */
-main header { display: grid; gap: var(--tight); margin-bottom: var(--block); }
+main header { display: grid; gap: var(--tight); margin-bottom: var(--group); }
 h1 { font-size: inherit; font-weight: 500; color: var(--ink); }
 main p + p, main p + ul, main ul + p { margin-top: var(--block); }
 main em { font-size: var(--text-sm); } /* asides (*like this*): said a little under your breath */
@@ -69,30 +95,12 @@ main a {
 @media (hover: hover) { main a:hover { --underline: 56%; } }
 @media (pointer: coarse) { main a:active { --underline: 56%; } }
 
-/* ---------- signature: written on load, top left ---------- */
-/* Traced from a photo: the ink outline is a mask; behind it the pen retraces each stroke in writing order (--d delay,
-   --t duration), split at sharp turns so it eases into every turn like a hand does. Each piece is clipped to the ink it laid down. */
-.logo { position: absolute; top: var(--gap); left: var(--gap); width: 112px; height: auto; color: var(--ink); }
-/* hidden until its turn: a stroke that hasn't started would still show its round cap as a dot */
-.logo .pen path { visibility: hidden; stroke-dasharray: 1; animation: write var(--t) var(--d) var(--pen) forwards; }
-@keyframes write { from { stroke-dashoffset: 1; visibility: visible; } to { stroke-dashoffset: 0; visibility: visible; } }
-
-/* ---------- theme: across from the signature, a filled glyph for the current mode (sun = light, moon = dark) ---------- */
-.theme { position: absolute; top: var(--gap); right: var(--gap); display: flex; align-items: center; height: 32px; }
-.theme svg { display: block; width: 22px; height: 22px; overflow: visible; }
-.theme .sun { fill: var(--sun); }
-.theme .moon { fill: var(--moon); }
-.theme :is(.sun, .moon) * { stroke: var(--bg); stroke-width: 2.5; paint-order: stroke fill; stroke-linejoin: round; }
-.theme g { transform-box: view-box; transform-origin: 50% 50%; transition: opacity .25s, transform .5s var(--ease); }
-.theme .moon, [data-theme="dark"] .theme .sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
-[data-theme="dark"] .theme .moon { opacity: 1; transform: none; }
-
 /* ---------- preview: a card that trails the pointer over anything with data-preview (preview.ts) ---------- */
 /* After grizz.fyi: it eases after the pointer and leans into sideways moves. Placed by translate, which eases;
    tilted by rotate, which preview.ts drives each frame. */
 [data-preview] { cursor: pointer; } /* the hand, like grizz.fyi, even before it goes anywhere */
 .preview {
-  position: fixed; left: 0; top: 0; z-index: 1; width: 218px; aspect-ratio: 16 / 9; pointer-events: none;
+  position: fixed; left: 0; top: 0; z-index: 2; width: 218px; aspect-ratio: 16 / 9; pointer-events: none;
   border: 2px solid var(--hair); border-radius: var(--radius); overflow: hidden; background: var(--bg);
   translate: var(--x, 0) var(--y, 0); rotate: var(--tilt, 0deg); transform-origin: 0 0;
   opacity: 0; visibility: hidden;
@@ -103,6 +111,18 @@ main a {
 .preview :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
 .preview.is-video img, .preview:not(.is-video) video { display: none; }
 
-@media (prefers-reduced-motion: reduce) {
-  .logo .pen path { animation: none; visibility: visible; }
-}
+/* ---------- tabs: the sections, after Gavin Nelson's ---------- */
+/* Quiet grey labels; the one you're on has a faint bar under it. Each section is its own page, and moving between
+   them is a view transition: the section crossfades and the bar slides across to the new tab. */
+.tabs { display: flex; gap: var(--gap); margin-bottom: var(--group); }
+.tabs a { position: relative; padding-bottom: var(--tight); color: var(--muted); text-decoration: none; }
+.tabs .bar { position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--hair); view-transition-name: tab; }
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ---------- debug scaffold: delete this block when done ---------- */
+/* Outlines, not borders, so nothing shifts. Gaps between frames are padding or margin. */
+main { outline: 1px dashed red; outline-offset: -1px; }              /* the wide area, padding included */
+.photo { outline: 1px dashed dodgerblue; }                          /* the photo */
+main header, main header > * { outline: 1px dashed magenta; }       /* the name and tagline */
+main > :is(p, ul) { outline: 1px dashed lime; }                     /* each paragraph; gaps are margins */

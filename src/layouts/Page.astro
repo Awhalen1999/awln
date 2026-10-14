@@ -1,0 +1,58 @@
+---
+// Every page: my photo, name and tagline, the section tabs, then the section itself (the slot).
+import '@fontsource-variable/inter';
+import '@fontsource-variable/inter/wght-italic.css';
+import '../styles/global.css';
+import photo from '../assets/alex.png';
+
+const { title } = Astro.props as { title?: string };
+const SECTIONS = [
+  { href: '/', label: 'About' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/contact', label: 'Contact' },
+];
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f1ea" />
+    <script is:inline>
+      // before first paint, so a dark-mode visitor never sees a flash of paper
+      {
+        let theme = null;
+        try { theme = localStorage.getItem('theme'); } catch {}
+        if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.theme = 'dark';
+      }
+    </script>
+    <title>{title ? `${title} · Alex Whalen` : 'Alex Whalen'}</title>
+    <meta name="description" content="Building things on the internet." />
+    <link rel="icon" href="/favicon.png" />
+  </head>
+  <body>
+    <main>
+      <img class="photo" src={photo.src} width="32" height="32" alt="" /> {/* the name under it says who */}
+      <header>
+        <h1>Alex Whalen</h1>
+        <p>Building things on the internet</p>
+      </header>
+      <nav class="tabs" aria-label="Sections">
+        {SECTIONS.map(({ href, label }) => (
+          <a href={href} aria-current={href === here ? 'page' : undefined} data-astro-prefetch>
+            {label}{href === here && <span class="bar" aria-hidden="true" />}
+          </a>
+        ))}
+      </nav>
+      <slot />
+    </main>
+
+    <div class="preview" aria-hidden="true"><img alt="" /><video muted loop playsinline preload="none"></video></div>
+
+    <script>
+      import '../scripts/glass';
+      import '../scripts/preview';
+    </script>
+  </body>
+</html>
