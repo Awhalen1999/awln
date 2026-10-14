@@ -2,13 +2,14 @@
 import Page from '../layouts/Page.astro';
 
 // After ped.ro: each line opens with the part that matters, and the filler after it stays blurred.
+// A lead is HTML, so it can hold a link.
 const lines = [
   {
     lead: "Hey! I'm Alex",
     filler: ' Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.',
   },
   {
-    lead: 'I build things on the internet',
+    lead: 'I build <a href="#" data-preview="/videos/placeholder.mp4">things</a> on the internet',
     filler:
       ', et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.',
   },
@@ -33,7 +34,7 @@ const lines = [
       {
         lines.map(({ lead, filler }, i) => (
           // lead and filler touch: the filler carries its own leading space or punctuation
-          <><span class="line" style={`--i: ${i}`}><span class="lead">{lead}</span><span class="filler">{filler}</span></span>{' '}</>
+          <><span class="line" style={`--i: ${i}`}><span class="lead" set:html={lead} /><span class="filler">{filler}</span></span>{' '}</>
         ))
       }
     </p>

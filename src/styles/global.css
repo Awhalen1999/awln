@@ -20,6 +20,21 @@
   --page: 96px; /* above and below the page */
   --gutter: 16px; /* off the screen's edges */
   --col: 600px; /* the column everything sits in */
+
+  /* shape, after Apple's Liquid Glass: soft panels, capsule controls; a corner inside a panel is --radius minus the padding */
+  --radius: 16px; /* panels, cards, media, glass */
+  --capsule: 999px; /* small controls and pills */
+
+  /* depth: a hairline to hold the edge on any background, then Gavin Nelson's two soft drops */
+  --lift:
+    0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent), 0 4px 14px -10px rgb(53 53 79 / 0.4),
+    0 11px 28px -10px rgb(53 53 79 / 0.1);
+
+  /* motion: one way in, one way out, both between 95% and 100%. In rises to 101% at 135ms and settles at 300ms:
+     a single overshoot, eased flat at both ends, so it pops without wobbling. Out is its sibling, accelerating away */
+  --pop-in: 0.3s linear(0, 0.551, 0.9, 1.095, 1.179, 1.2, 1.196, 1.172, 1.133, 1.086, 1.042, 1.011, 1);
+  --pop-out: 0.15s cubic-bezier(0.4, 0, 1, 1);
+  --pop-fade: 0.05s ease-out; /* opacity, both ways: softens the first frame, too short to read as a fade */
 }
 
 @font-face {
@@ -48,6 +63,61 @@ body {
 }
 p {
   margin: 0;
+}
+
+/* inline links: the text stays as it is, the underline is the secondary colour and turns primary on hover */
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--muted);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* pop: the standard way anything opens and closes. Set data-open to open it. Only scale and opacity move, so
+   it stays cheap; with reduced motion it just fades */
+.pop {
+  opacity: 0;
+  scale: 0.95;
+  transition:
+    opacity var(--pop-fade),
+    scale var(--pop-out);
+}
+.pop[data-open] {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity var(--pop-fade),
+    scale var(--pop-in);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    scale: 1;
+  }
+}
+
+/* link previews (scripts/preview.ts): one card that follows the pointer; the script sets its translate and rotate */
+.preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  width: 320px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--lift);
+  pointer-events: none;
+}
+.preview video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* page to page, browsers that can crossfade the content; the header and nav are identical, so they hold still */

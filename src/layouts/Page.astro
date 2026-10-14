@@ -38,6 +38,9 @@ const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' and '/work'
       {tabs.map(({ href, label }) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
     </nav>
     <slot />
+    <script>
+      import '../scripts/preview';
+    </script>
   </body>
 </html>
 
