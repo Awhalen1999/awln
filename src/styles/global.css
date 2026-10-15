@@ -93,7 +93,8 @@ a[data-underline="none"] {
   opacity: 1;
   visibility: visible;
 }
-.preview video {
+/* frames cut from one to the next, like grizz.fyi's reel; only the card's opening settles */
+.preview img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -101,13 +102,13 @@ a[data-underline="none"] {
   object-fit: cover;
   opacity: 0;
   scale: 1.018;
-  transition:
-    opacity var(--base),
-    scale var(--slow) var(--ease-out);
+  transition: scale var(--slow) var(--ease-out);
 }
-.preview video[data-active] {
-  opacity: 1;
+.preview[data-open] img {
   scale: 1;
+}
+.preview img[data-active] {
+  opacity: 1;
 }
 
 /* scripts/zoom.ts, which thickens the hairline as the card grows */
