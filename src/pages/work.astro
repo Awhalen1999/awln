@@ -4,17 +4,22 @@ import Page from '../layouts/Page.astro';
 const koi = { src: '/images/koi-preview.webp', width: 640, height: 360 };
 const kaboodle = { src: '/images/kaboodle-preview.webp', width: 640, height: 360 };
 const mergeMole = { src: '/images/merge-mole-preview.webp', width: 640, height: 360 };
-const team = ['Teammate one', 'Teammate two', 'Teammate three'];
+const team = ['Lorem Ipsum', 'Dolor Sit', 'Amet Consectetur', 'Adipiscing Elit', 'Sed Eiusmod Tempor'];
 
 const projects = [
-  { title: 'Project one', year: '2026', href: '#', image: koi, collaborators: team },
-  { title: 'Project two', year: '2026', href: '#', image: kaboodle },
-  { title: 'Project three', year: '2026', href: '#', image: mergeMole },
-  { title: 'Project four', year: '2025', href: '#', image: koi },
-  { title: 'Project five', year: '2025', href: '#', image: kaboodle, collaborators: team.slice(0, 2) },
-  { title: 'Project six', year: '2025', href: '#', image: mergeMole },
-  { title: 'Project seven', year: '2024', href: '#', image: koi },
-  { title: 'Project eight', year: '2024', href: '#', image: kaboodle },
+  { title: 'Lorem', year: '2026', href: '#', image: koi },
+  { title: 'Lorem ipsum dolor', year: '2026', href: '#', image: kaboodle, collaborators: team.slice(0, 2) },
+  {
+    title: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod',
+    year: '2026',
+    href: '#',
+    image: mergeMole,
+  },
+  { title: 'Ipsum dolor', year: '2025', href: '#', image: koi, collaborators: team },
+  { title: 'Loremipsumdolorsitametconsecteturadipiscing', year: '2025', href: '#', image: kaboodle },
+  { title: 'Dolor sit amet', year: '2025', href: '#', image: mergeMole },
+  { title: 'Consectetur adipiscing elit sed do eiusmod tempor', year: '2024', href: '#', image: koi },
+  { title: 'Amet', year: '2024', href: '#', image: kaboodle },
 ];
 
 const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
@@ -79,6 +84,7 @@ const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
     display: inline-flex;
     flex-direction: column;
     gap: var(--tight);
+    overflow-wrap: anywhere; /* so one long word can't push past the column */
   }
   .year {
     color: var(--muted);
@@ -106,19 +112,23 @@ const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
     display: none;
   }
   @media (any-hover: hover) and (min-width: 768px) {
+    /* the list keeps to the left half, so long titles wrap before they reach the preview */
+    .project {
+      max-width: 50%;
+    }
     .showcase {
       display: block;
       position: fixed;
       top: 0;
       left: calc(50% + 16px);
-      width: 360px;
+      width: min(360px, 50vw - 32px); /* keeps 16px clear of the window's edge */
       pointer-events: none;
     }
   }
   @media (any-hover: hover) and (min-width: 1024px) {
     .showcase {
       left: calc(50% + 32px);
-      width: 484px;
+      width: min(484px, 50vw - 48px);
     }
   }
   .shot {
@@ -136,7 +146,7 @@ const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
     outline-offset: -1px;
   }
   .shot figcaption {
-    margin: 12px 10px 0;
+    margin: 12px 0 0;
     color: var(--muted);
     opacity: 0;
   }

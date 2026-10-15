@@ -63,11 +63,14 @@ eachPage(() => {
     if (caption) animate(caption, { opacity: 0, y: 2 }, CAPTION_OUT);
   };
 
-  // level with the top of the list, or centred on screen once the list has scrolled up past that
+  // level with the top of the list, centred on screen once the list scrolls up past that, and never past its bottom
   const position = () => {
     const image = active === null ? null : shots[active]?.querySelector('img');
-    const listTop = projects[0]?.getBoundingClientRect().top ?? 0;
-    if (image) showcase.style.top = `${Math.max(listTop, (innerHeight - image.offsetHeight) / 2)}px`;
+    if (!image) return;
+    const top = projects[0]?.getBoundingClientRect().top ?? 0;
+    const bottom = projects.at(-1)?.getBoundingClientRect().bottom ?? 0;
+    const centred = (innerHeight - image.offsetHeight) / 2;
+    showcase.style.top = `${Math.max(top, Math.min(centred, bottom - image.offsetHeight))}px`;
   };
 
   const enter = (i: number) => {
