@@ -65,7 +65,10 @@ const time = updated
   <body>
     <header>
       <div class="bar">
-        <img src={photo.src} alt="" width="32" height="32" />
+        <span class="avatar">
+          <img src={photo.src} alt="" width="32" height="32" />
+          <span class="badge" aria-hidden="true"></span>
+        </span>
         <!-- kept between pages, so the clock keeps ticking and nothing redraws --><div class="tools" transition:persist><Clock /><ThemeToggle /></div>
       </div>
       <div class="who">
@@ -117,6 +120,24 @@ const time = updated
   img {
     display: block;
     border-radius: 50%;
+  }
+  .avatar {
+    position: relative;
+  }
+  /* shown while the clock says I'm online, so the online hours live in one place (scripts/clock.ts) */
+  .badge {
+    display: none;
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--online);
+    box-shadow: 0 0 0 2px var(--bg); /* a ring of page, so it sits clear of the photo */
+  }
+  .bar:has(:global(.clock[data-online])) .badge {
+    display: block;
   }
   .tools {
     display: flex;

@@ -4,6 +4,7 @@
   --fg: light-dark(#000, #fff);
   --muted: #a1a1aa;
   --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%); /* muted text and links, hovered */
+  --online: #34c759; /* the clock card's status, and the badge on my photo */
 
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
   --text: 15px;
