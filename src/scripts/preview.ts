@@ -1,5 +1,5 @@
 // Hovering or keyboard-focusing a link with data-preview="a.png b.png" shows those images, looping, in a card that
-// follows the pointer. One card serves every link on the page.
+// follows the pointer. One card serves every link on the page; data-preview-shape="square" makes it square.
 
 import { eachPage } from './site';
 
@@ -21,9 +21,9 @@ eachPage(() => {
   card.className = 'preview';
   card.setAttribute('aria-hidden', 'true');
   document.body.append(card);
-  const width = card.offsetWidth;
-  const height = card.offsetHeight;
 
+  let width = 0; // the card's size, which depends on the link's shape
+  let height = 0;
   let x = 0;
   let y = 0;
   let toX = 0;
@@ -111,6 +111,9 @@ eachPage(() => {
       .split(/\s+/)
       .map((src) => Object.assign(document.createElement('img'), { src, alt: '' }));
     card.replaceChildren(...images);
+    card.dataset.shape = link.dataset.previewShape ?? '';
+    width = card.offsetWidth;
+    height = card.offsetHeight;
   };
 
   for (const link of links) {

@@ -101,6 +101,10 @@ a[data-underline="none"] {
     opacity var(--fast),
     visibility var(--fast);
 }
+.preview[data-shape="square"] {
+  width: 120px;
+  aspect-ratio: 1;
+}
 .preview[data-open] {
   opacity: 1;
   visibility: visible;
