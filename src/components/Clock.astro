@@ -1,0 +1,165 @@
+<div class="clock" data-clock>
+  <button class="trigger" type="button" aria-expanded="false">
+    <span data-date></span>
+    <svg class="small" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+      <line class="hand hour" x1="10" y1="10" x2="10" y2="3"></line>
+      <line class="hand minute" x1="10" y1="10" x2="10" y2="1"></line>
+      <line class="hand second" x1="10" y1="10" x2="10" y2="0"></line>
+      <circle class="pin" cx="10" cy="10" r="1.5"></circle>
+    </svg>
+  </button>
+  <button class="card glass" type="button">
+    <span class="face">
+      <span class="status"><span class="dot"></span><span data-status></span></span>
+      <svg class="dial" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+        <circle class="ring" cx="60" cy="60" r="59.25"></circle>
+        <line class="hand hour" x1="60" y1="58" x2="60" y2="28"></line>
+        <line class="hand minute" x1="60" y1="58" x2="60" y2="16"></line>
+        <line class="hand second" x1="60" y1="72" x2="60" y2="10"></line>
+        <circle class="pin" cx="60" cy="60" r="3"></circle>
+      </svg>
+      <span class="time"><span class="digits" data-digits></span><span class="place">in St. John's</span></span>
+    </span>
+  </button>
+</div>
+
+<style>
+  .clock {
+    --second-hand: #ff3b30;
+    --online: #34c759;
+    position: relative;
+  }
+  .clock:not([data-ready]) {
+    visibility: hidden; /* blank until the script has the time */
+  }
+  .trigger,
+  .card {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .trigger {
+    padding: 0;
+    border: 0;
+    background: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    transition: color var(--fast);
+  }
+  .trigger:hover {
+    color: var(--muted-hover);
+  }
+
+  /* its top right corner just under the trigger */
+  .card {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 30;
+    padding: var(--gap);
+    border: 0; /* the glass draws its own rim */
+    color: var(--fg);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--fast),
+      visibility var(--fast);
+  }
+  .clock[data-open] .card {
+    opacity: 1;
+    visibility: visible;
+  }
+  /* it opens like the link previews: the card fades in and what's on it settles */
+  .face {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    scale: 1.018;
+    transition: scale var(--slow) var(--ease-out);
+  }
+  .clock[data-open] .face {
+    scale: 1;
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .clock[data-online] .dot {
+    background: var(--online);
+  }
+  .time {
+    display: grid;
+    justify-items: center;
+    gap: var(--tight);
+  }
+  .digits {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums; /* so the time doesn't jitter as it changes */
+  }
+  .place {
+    color: var(--muted);
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--hairline);
+    stroke-width: 1.5;
+  }
+
+  /* the script turns the hands through --hour, --minute and --second */
+  .hand {
+    stroke: currentColor;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: center;
+  }
+  .hour {
+    rotate: var(--hour);
+  }
+  .minute {
+    rotate: var(--minute);
+  }
+  .second {
+    rotate: var(--second);
+    stroke: var(--second-hand);
+  }
+  .pin {
+    fill: var(--second-hand);
+  }
+  .small .hour {
+    stroke-width: 1.2;
+  }
+  .small .minute {
+    stroke-width: 1;
+  }
+  .small .second {
+    stroke-width: 0.75;
+  }
+  .dial .hour,
+  .dial .minute {
+    stroke-width: 2;
+  }
+  .dial .second {
+    stroke-width: 1;
+  }
+  .dial .pin {
+    stroke: light-dark(#fafafa, #0f0f11); /* the card behind it, so the pin sits clear of the hands */
+    stroke-width: 1.5;
+    paint-order: stroke;
+  }
+</style>

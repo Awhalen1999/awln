@@ -3,6 +3,7 @@
   --bg: light-dark(#fff, #000);
   --fg: light-dark(#000, #fff);
   --muted: #a1a1aa;
+  --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%); /* muted text and links, hovered */
 
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
   --text: 15px;
@@ -27,6 +28,13 @@
   --fast: 160ms;
   --base: 250ms;
   --slow: 350ms;
+}
+/* set before the first paint (Page.astro), then by the theme toggle (scripts/theme.ts); without them, the system's */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @font-face {
@@ -81,6 +89,28 @@ a:hover {
 }
 a[data-underline="none"] {
   text-decoration: none;
+}
+
+/* frosted glass, lit from above: white in light, rim-lit in dark; each theme's unused layers are transparent. The
+   rim is drawn with inset shadows rather than a border, so nothing tints the see-through fill */
+.glass {
+  border-radius: var(--radius);
+  background: linear-gradient(
+    light-dark(rgb(255 255 255 / 0.6), rgb(19 19 21 / 0.6)),
+    light-dark(rgb(250 250 250 / 0.6), rgb(13 13 15 / 0.6))
+  );
+  backdrop-filter: blur(6px); /* the same as the intro's blurred filler */
+  box-shadow:
+    inset 0 0 0 1px light-dark(#f4f4f6, rgb(255 255 255 / 0.1)),
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.16)),
+    inset 0 2px 4px light-dark(#fff, transparent),
+    inset 0 -4px 4px light-dark(#ffffff80, transparent),
+    inset 0 -4px 16px light-dark(#fff, transparent),
+    inset 0 4px 10px light-dark(#6f6f7512, transparent),
+    inset 0 8px 16px -8px light-dark(transparent, rgb(255 255 255 / 0.08)),
+    inset 0 -8px 16px -8px light-dark(transparent, rgb(255 255 255 / 0.03)),
+    0 4px 14px -10px light-dark(#35354f66, transparent),
+    0 11px 28px -10px light-dark(#35354f1a, transparent);
 }
 
 /* scripts/preview.ts */

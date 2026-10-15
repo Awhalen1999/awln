@@ -4,6 +4,9 @@ import photo from '../assets/alex.png';
 import medium from '../assets/fonts/ABCDiatype-Medium.woff2?url';
 import regular from '../assets/fonts/ABCDiatype-Regular.woff2?url';
 import Signature from '../assets/signature.svg';
+import Clock from '../components/Clock.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { DAY } from '../scripts/daylight';
 import '../styles/global.css';
 
 interface Props {
@@ -44,11 +47,27 @@ const time = updated
     <meta name="description" content={description} />
     <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
+    <!-- the theme before the first paint, so it never flashes the wrong one; scripts/theme.ts keeps it right after -->
+    <script is:inline define:vars={{ DAY }}>
+      let mode = 'auto';
+      try {
+        mode = localStorage.getItem('theme') ?? 'auto';
+      } catch {
+        // storage is blocked
+      }
+      const format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/St_Johns', hour: 'numeric', hourCycle: 'h23' });
+      const hour = Number(format.format(new Date()));
+      const day = hour >= DAY.from && hour < DAY.to;
+      document.documentElement.dataset.theme = mode === 'light' || (mode !== 'dark' && day) ? 'light' : 'dark';
+    </script>
     <ClientRouter />
   </head>
   <body>
     <header>
-      <img src={photo.src} alt="" width="32" height="32" />
+      <div class="bar">
+        <img src={photo.src} alt="" width="32" height="32" />
+        <!-- kept between pages, so the clock keeps ticking and nothing redraws --><div class="tools" transition:persist><Clock /><ThemeToggle /></div>
+      </div>
       <div class="who">
         <h1>Alex Whalen</h1>
         <p>Software Developer</p>
@@ -65,9 +84,11 @@ const time = updated
       <button class="top" type="button" aria-label="Back to top"><Signature class="signature" aria-hidden="true" /></button>
     </footer>
     <script>
+      import '../scripts/clock';
       import '../scripts/nav';
       import '../scripts/preview';
       import '../scripts/signature';
+      import '../scripts/theme';
       import '../scripts/zoom';
     </script>
   </body>
@@ -87,9 +108,20 @@ const time = updated
     justify-items: start;
     gap: var(--block);
   }
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    justify-self: stretch;
+  }
   img {
     display: block;
     border-radius: 50%;
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 16px;
   }
   .who {
     display: grid;
@@ -113,7 +145,7 @@ const time = updated
     transition: color var(--fast);
   }
   nav a:hover {
-    color: color-mix(in srgb, var(--muted), var(--fg) 35%);
+    color: var(--muted-hover);
   }
   nav a[aria-current='page'] {
     color: var(--fg);
@@ -135,6 +167,12 @@ const time = updated
     gap: var(--gap);
     margin-top: calc(var(--page) - var(--group));
     color: var(--muted);
+  }
+  footer a {
+    transition: color var(--fast);
+  }
+  footer a:hover {
+    color: var(--muted-hover);
   }
   .top {
     padding: 0;

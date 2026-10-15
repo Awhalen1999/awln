@@ -2,15 +2,14 @@
 // the new tab and settles.
 
 import { cubicBezier } from 'motion';
-import { ms, token } from './site';
+import { bezier, ms } from './site';
 
 const STRETCH = 0.2; // of the jump, centre to centre
 const MAX_STRETCH = 80; // px
 const FRONT = ms('--base');
 const BACK = ms('--slow');
 
-const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] = (token('--ease-out').match(/-?[\d.]+/g) ?? []).map(Number);
-const curve = cubicBezier(x1, y1, x2, y2);
+const curve = cubicBezier(...bezier('--ease-out'));
 const ease = (x: number) => curve(Math.min(1, x));
 
 // how far the back edge trails, as a share of the jump; scaled so its peak is the stretch
