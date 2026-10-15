@@ -11,7 +11,8 @@
     "format": "biome check --write"
   },
   "dependencies": {
-    "astro": "^7.3.8"
+    "astro": "^7.3.8",
+    "motion": "13.3.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

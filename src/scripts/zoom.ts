@@ -1,4 +1,4 @@
-// Click to zoom, after grizz.fyi. Pressing sinks the card, releasing glides it to the centre; press and release again
+// Click to zoom. Pressing sinks the card, releasing glides it to the centre; press and release again
 // to send it home. The card itself moves, so a video keeps playing. Escape and the keyboard work too.
 //
 // Markup: <button data-zoom><span class="zoom-card">…media…</span></button>

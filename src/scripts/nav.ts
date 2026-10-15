@@ -1,6 +1,7 @@
 // The tab indicator. Going to another tab, its front edge leads and its back edge catches up, so it stretches toward
 // the new tab and settles.
 
+import { cubicBezier } from 'motion';
 import { ms, token } from './site';
 
 const STRETCH = 0.2; // of the jump, centre to centre
@@ -9,18 +10,8 @@ const FRONT = ms('--base');
 const BACK = ms('--slow');
 
 const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] = (token('--ease-out').match(/-?[\d.]+/g) ?? []).map(Number);
-const bezier = (t: number, a: number, b: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
-const ease = (x: number) => {
-  if (x >= 1) return 1;
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2;
-    if (bezier(mid, x1, x2) < x) lo = mid;
-    else hi = mid;
-  }
-  return bezier((lo + hi) / 2, y1, y2);
-};
+const curve = cubicBezier(x1, y1, x2, y2);
+const ease = (x: number) => curve(Math.min(1, x));
 
 // how far the back edge trails, as a share of the jump; scaled so its peak is the stretch
 const trail = (u: number) => ease(u) - ease((u * FRONT) / BACK);

@@ -1,7 +1,201 @@
 ---
 import Page from '../layouts/Page.astro';
+
+const koi = { src: '/images/koi-preview.webp', width: 640, height: 360 };
+const kaboodle = { src: '/images/kaboodle-preview.webp', width: 640, height: 360 };
+const mergeMole = { src: '/images/merge-mole-preview.webp', width: 640, height: 360 };
+const team = ['Teammate one', 'Teammate two', 'Teammate three'];
+
+// placeholders until the real projects are in
+const projects = [
+  { title: 'Project one', year: '2026', href: '#', image: koi, collaborators: team },
+  { title: 'Project two', year: '2026', href: '#', image: kaboodle },
+  { title: 'Project three', year: '2026', href: '#', image: mergeMole },
+  { title: 'Project four', year: '2025', href: '#', image: koi },
+  { title: 'Project five', year: '2025', href: '#', image: kaboodle, collaborators: team.slice(0, 2) },
+  { title: 'Project six', year: '2025', href: '#', image: mergeMole },
+  { title: 'Project seven', year: '2024', href: '#', image: koi },
+  { title: 'Project eight', year: '2024', href: '#', image: kaboodle },
+];
+
+const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
 ---
 
 <Page title="Work · Alex Whalen">
-  <main></main>
+  <main>
+    <div class="projects">
+      <div class="glass-layer" aria-hidden="true"><span class="glass"></span></div>
+      {
+        projects.map(({ title, year, href }, i) => (
+          <a class="project" href={href} style={`--i: ${i}`}>
+            <span class="text"><span>{title}</span><span class="year">{year}</span></span>
+          </a>
+        ))
+      }
+    </div>
+    <div class="showcase" aria-hidden="true">
+      {
+        projects.map(({ image, collaborators }) => (
+          <figure class="shot">
+            <img src={image.src} width={image.width} height={image.height} alt="" />
+            {collaborators && <figcaption>In collaboration with {names.format(collaborators)}</figcaption>}
+          </figure>
+        ))
+      }
+    </div>
+  </main>
+  <script>
+    import '../scripts/work';
+  </script>
 </Page>
+
+<style>
+  /* each project's padding is pulled back out, so its title lines up with the tabs */
+  .projects {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: 8px;
+    margin: -8px -16px 0;
+    animation: list-in 0.7s ease-in-out backwards;
+    /* a 1.4s spring with no bounce, sampled from motion */
+    --rise: linear(
+      0, 0.044, 0.142, 0.26, 0.38, 0.491, 0.588, 0.671, 0.74, 0.796, 0.841, 0.877, 0.905, 0.927, 0.944, 0.958, 0.968,
+      0.976, 0.982, 0.986, 0.99, 0.992, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1
+    );
+  }
+  .project {
+    display: inline-flex;
+    padding: 8px 16px;
+    border-radius: var(--radius); /* for the focus ring */
+    text-decoration: none;
+    animation:
+      fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
+      rise 1.4s var(--rise) backwards;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+  .text {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--tight);
+  }
+  .year {
+    color: var(--muted);
+  }
+
+  /* one glass for the whole list (scripts/work.ts moves it), rim-lit in dark */
+  .glass-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    perspective: 1400px;
+    pointer-events: none;
+  }
+  .glass {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    border-radius: var(--radius);
+    background: linear-gradient(#fff 0%, #fafafa 100%);
+    border: 1px solid #f4f4f6;
+    box-shadow:
+      inset 0 2px 4px #fff,
+      inset 0 -4px 4px #ffffff80,
+      inset 0 -4px 16px #fff,
+      inset 0 4px 10px #6f6f7512,
+      0 4px 14px -10px #35354f66,
+      0 11px 28px -10px #35354f1a;
+  }
+  @supports (color: color(display-p3 1 1 1)) {
+    .glass {
+      background: linear-gradient(color(display-p3 1 1 1) 0%, color(display-p3 0.979 0.979 0.981) 100%);
+      border-color: color(display-p3 0.9554 0.9554 0.9646);
+      box-shadow:
+        inset 0 2px 4px color(display-p3 1 1 1),
+        inset 0 -4px 4px color(display-p3 1 1 1 / 0.5),
+        inset 0 -4px 16px color(display-p3 1 1 1),
+        inset 0 4px 10px color(display-p3 0.4338 0.4338 0.4566 / 0.07),
+        0 4px 14px -10px color(display-p3 0.2085 0.2085 0.3025 / 0.4),
+        0 11px 28px -10px color(display-p3 0.2085 0.2085 0.3025 / 0.1);
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .glass {
+      background:
+        linear-gradient(#131315, #0d0d0f) padding-box,
+        linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.1)) border-box;
+      border: 1px solid transparent;
+      box-shadow:
+        inset 0 8px 16px -8px rgb(255 255 255 / 0.08),
+        inset 0 -8px 16px -8px rgb(255 255 255 / 0.03);
+    }
+  }
+
+  /* the preview: fixed just right of the screen's centre, so it hangs past the column; hover screens only */
+  .showcase {
+    display: none;
+  }
+  @media (any-hover: hover) and (min-width: 768px) {
+    .showcase {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: calc(50% + 16px);
+      width: 360px;
+      pointer-events: none;
+    }
+  }
+  @media (any-hover: hover) and (min-width: 1024px) {
+    .showcase {
+      left: calc(50% + 32px);
+      width: 484px;
+    }
+  }
+  .shot {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+    opacity: 0;
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    outline: 1px solid var(--hairline);
+    outline-offset: -1px;
+  }
+  .shot figcaption {
+    margin: 12px 10px 0;
+    color: var(--muted);
+    opacity: 0;
+  }
+
+  @keyframes list-in {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      translate: 0 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .projects,
+    .project {
+      animation: none;
+    }
+  }
+</style>

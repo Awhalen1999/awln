@@ -93,7 +93,7 @@ a[data-underline="none"] {
   opacity: 1;
   visibility: visible;
 }
-/* frames cut from one to the next, like grizz.fyi's reel; only the card's opening settles */
+/* frames cut from one to the next; only the card's opening settles */
 .preview img {
   position: absolute;
   inset: 0;
