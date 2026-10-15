@@ -1,7 +1,3 @@
-// The work list. One glass springs to whichever project is hovered, drifting and tilting a little
-// toward the pointer, while that project's preview crossfades in beside the list. Hover screens only; anywhere else
-// it's a plain list of links.
-
 import { animate, MotionGlobalConfig } from 'motion';
 import { eachPage } from './site';
 
@@ -9,13 +5,13 @@ const RECT = { type: 'spring', duration: 0.72, bounce: 0.22 } as const;
 const FADE = { duration: 0.8 };
 const TILT = { type: 'spring', duration: 0.45, bounce: 0.06 } as const;
 const DRIFT = { type: 'spring', duration: 0.6, bounce: 0.15 } as const;
-const SETTLE = { type: 'spring', duration: 0.6, bounce: 0 } as const; // the text, and the preview's image
+const SETTLE = { type: 'spring', duration: 0.6, bounce: 0 } as const;
 const CAPTION_IN = { type: 'spring', stiffness: 100, damping: 20, mass: 1, delay: 0.38 } as const; // image 98% in
 const CAPTION_OUT = { duration: 0.16 };
 const SHOT_IN = { opacity: 1, filter: 'blur(0px)', scale: 1 };
 const SHOT_OUT = { opacity: 0, filter: 'blur(10px)', scale: 0.97 };
-const LINGER = 500; // ms after the pointer leaves a project before the glass and preview go
-const DRIFT_X = 12; // px at the project's edge
+const LINGER = 500; // ms
+const DRIFT_X = 12; // px
 const DRIFT_Y = 8;
 const TEXT_SHARE = 0.18; // of the glass's drift
 
@@ -23,7 +19,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 MotionGlobalConfig.skipAnimations = reduce;
 
 const clamp = (value: number, min = -1, max = 1) => Math.min(max, Math.max(min, value));
-const soften = (value: number) => Math.sign(value) * (1 - Math.sqrt(1 - Math.abs(value))); // eases off toward ±1
+const soften = (value: number) => Math.sign(value) * (1 - Math.sqrt(1 - Math.abs(value)));
 
 eachPage(() => {
   const list = document.querySelector<HTMLElement>('.projects');
@@ -33,8 +29,8 @@ eachPage(() => {
 
   const projects = [...list.querySelectorAll<HTMLElement>('.project')];
   const shots = [...showcase.querySelectorAll<HTMLElement>('.shot')];
-  let active: number | null = null; // the project the glass and preview are showing
-  let last = 0; // the project the glass was last on; the tilt is measured against it
+  let active: number | null = null;
+  let last = 0; // the tilt is measured against it
   let timer = 0;
 
   animate(shots, SHOT_OUT, { duration: 0 });
@@ -105,7 +101,7 @@ eachPage(() => {
     // -1 to 1, from the project's centre to its edges
     const across = clamp((event.clientX - box.left - project.offsetLeft - width / 2) / (width / 2));
     const down = clamp((event.clientY - box.top - project.offsetTop - height / 2) / (height / 2));
-    const tilt = Math.min(1.6, 0.7 + 0.18 * Math.max(1, width / height)); // deg; wider projects tilt further
+    const tilt = Math.min(1.6, 0.7 + 0.18 * Math.max(1, width / height)); // deg
     const x = DRIFT_X * soften(across);
     const y = DRIFT_Y * soften(down);
     glass.style.transformOrigin = `${50 + 20 * across}% ${50 + 20 * down}%`;

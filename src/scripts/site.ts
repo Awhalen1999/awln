@@ -8,7 +8,6 @@ export const ms = (name: string) => {
   return Number.parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
 };
 
-// a cubic-bezier() token as its four numbers
 export const bezier = (name: string): [number, number, number, number] => {
   const [x1 = 0, y1 = 0, x2 = 1, y2 = 1] = (token(name).match(/-?[\d.]+/g) ?? []).map(Number);
   return [x1, y1, x2, y2];

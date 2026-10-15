@@ -1,12 +1,9 @@
-// Click to zoom. Pressing sinks the card, releasing glides it to the centre; press and release again
-// to send it home. The card itself moves, so a video keeps playing. Escape and the keyboard work too.
-//
 // Markup: <button data-zoom><span class="zoom-card">…media…</span></button>
 
 import { eachPage, ms } from './site';
 
 const EASE = 'var(--ease-out)';
-const PRESS = ms('--fast'); // on plain 'ease'
+const PRESS = ms('--fast');
 const OPEN = ms('--slow');
 const CLOSE = ms('--base');
 const RESIZE = ms('--fast');
@@ -40,7 +37,7 @@ eachPage(() => {
   document.body.append(backdrop);
 
   let state: State = 'idle';
-  let trigger: HTMLElement | null = null; // stays in the page, holding the card's place
+  let trigger: HTMLElement | null = null;
   let card: HTMLElement | null = null;
   let pressedAt = 0;
   let startX = 0;
@@ -160,7 +157,6 @@ eachPage(() => {
     timer = window.setTimeout(reset, time(CLOSE));
   };
 
-  // while a card is out: nothing scrolls, any press sinks it and its release sends it home
   const block = (event: Event) => event.preventDefault();
   const onKey = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && state !== 'closing') close();

@@ -1,9 +1,5 @@
-// The signature writes itself the first time it scrolls into view in a visit, then shows signed on every page.
-// It's also the way back to the top.
-
 import { eachPage } from './site';
 
-// storage can be off (private windows, blocked site data); then it writes every time
 const signed = () => {
   try {
     return sessionStorage.getItem('signed') === '1';
@@ -15,7 +11,7 @@ const sign = () => {
   try {
     sessionStorage.setItem('signed', '1');
   } catch {
-    // nothing to remember it with
+    // storage is blocked
   }
 };
 

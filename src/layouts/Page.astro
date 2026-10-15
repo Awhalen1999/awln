@@ -47,7 +47,7 @@ const time = updated
     <meta name="description" content={description} />
     <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
-    <!-- the theme before the first paint, so it never flashes the wrong one; scripts/theme.ts keeps it right after -->
+    <!-- sets the theme before the first paint, so it never flashes the wrong one -->
     <script is:inline define:vars={{ DAY }}>
       let mode = 'auto';
       try {
@@ -69,7 +69,7 @@ const time = updated
           <img src={photo.src} alt="" width="32" height="32" />
           <span class="badge" aria-hidden="true"></span>
         </span>
-        <!-- kept between pages, so the clock keeps ticking and nothing redraws --><div class="tools" transition:persist><Clock /><ThemeToggle /></div>
+        <!-- kept between pages, so the clock keeps ticking --><div class="tools" transition:persist><Clock /><ThemeToggle /></div>
       </div>
       <div class="who">
         <h1>Alex Whalen</h1>
@@ -124,7 +124,7 @@ const time = updated
   .avatar {
     position: relative;
   }
-  /* shown while the clock says I'm online, so the online hours live in one place (scripts/clock.ts) */
+  /* follows the clock's online state, set in scripts/clock.ts */
   .badge {
     display: none;
     position: absolute;
@@ -134,7 +134,7 @@ const time = updated
     height: 8px;
     border-radius: 50%;
     background: var(--online);
-    box-shadow: 0 0 0 2px var(--bg); /* a ring of page, so it sits clear of the photo */
+    box-shadow: 0 0 0 2px var(--bg);
   }
   .bar:has(:global(.clock[data-online])) .badge {
     display: block;

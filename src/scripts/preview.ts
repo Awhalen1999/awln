@@ -3,13 +3,13 @@
 
 import { eachPage } from './site';
 
-const INTENT = 50; // ms on a link before it opens, so passing over doesn't
-const HOLD = 1500; // ms on each image
-const FOLLOW = 20; // per second; lower trails further
+const INTENT = 50; // ms
+const HOLD = 1500; // ms
+const FOLLOW = 20; // per second
 const LEAN = 0.002; // deg per px/s
 const MAX_LEAN = 2.5; // deg
-const OFFSET = 16; // px from the pointer
-const MARGIN = 8; // px from the window's edges
+const OFFSET = 16; // px
+const MARGIN = 8; // px
 
 eachPage(() => {
   const links = document.querySelectorAll<HTMLAnchorElement>('a[data-preview]');
@@ -22,7 +22,7 @@ eachPage(() => {
   card.setAttribute('aria-hidden', 'true');
   document.body.append(card);
 
-  let width = 0; // the card's size, which depends on the link's shape
+  let width = 0;
   let height = 0;
   let x = 0;
   let y = 0;
@@ -39,7 +39,6 @@ eachPage(() => {
   let images: HTMLImageElement[] = [];
   let shown = 0;
 
-  // whichever side of the pointer has room, growing from the corner nearest it
   const aim = (px: number, py: number) => {
     const left = px + OFFSET + width > innerWidth - MARGIN;
     const up = py + OFFSET + height > innerHeight - MARGIN;
@@ -101,7 +100,6 @@ eachPage(() => {
     delete card.dataset.open;
   };
 
-  // on first touch, so they're ready by the time the card opens
   const load = (link: HTMLAnchorElement) => {
     const srcs = link.dataset.preview ?? '';
     if (srcs === loaded) return;

@@ -3,8 +3,8 @@
   --bg: light-dark(#fff, #000);
   --fg: light-dark(#000, #fff);
   --muted: #a1a1aa;
-  --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%); /* muted text and links, hovered */
-  --online: #34c759; /* the clock card's status, and the badge on my photo */
+  --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%);
+  --online: #34c759;
 
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
   --text: 15px;
@@ -30,7 +30,7 @@
   --base: 250ms;
   --slow: 350ms;
 }
-/* set before the first paint (Page.astro), then by the theme toggle (scripts/theme.ts); without them, the system's */
+/* set by Page.astro and scripts/theme.ts; without them, the system's */
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -92,15 +92,14 @@ a[data-underline="none"] {
   text-decoration: none;
 }
 
-/* frosted glass, lit from above: white in light, rim-lit in dark; each theme's unused layers are transparent. The
-   rim is drawn with inset shadows rather than a border, so nothing tints the see-through fill */
+/* the rim is inset shadows rather than a border, so nothing tints the see-through fill */
 .glass {
   border-radius: var(--radius);
   background: linear-gradient(
     light-dark(rgb(255 255 255 / 0.6), rgb(19 19 21 / 0.6)),
     light-dark(rgb(250 250 250 / 0.6), rgb(13 13 15 / 0.6))
   );
-  backdrop-filter: blur(6px); /* the same as the intro's blurred filler */
+  backdrop-filter: blur(6px);
   box-shadow:
     inset 0 0 0 1px light-dark(#f4f4f6, rgb(255 255 255 / 0.1)),
     inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.16)),

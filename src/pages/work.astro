@@ -6,7 +6,6 @@ const kaboodle = { src: '/images/kaboodle-preview.webp', width: 640, height: 360
 const mergeMole = { src: '/images/merge-mole-preview.webp', width: 640, height: 360 };
 const team = ['Teammate one', 'Teammate two', 'Teammate three'];
 
-// placeholders until the real projects are in
 const projects = [
   { title: 'Project one', year: '2026', href: '#', image: koi, collaborators: team },
   { title: 'Project two', year: '2026', href: '#', image: kaboodle },
@@ -85,7 +84,7 @@ const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
     color: var(--muted);
   }
 
-  /* one glass for the whole list, which scripts/work.ts moves */
+  /* moved by scripts/work.ts */
   .glass-layer {
     position: absolute;
     inset: 0;
@@ -102,7 +101,7 @@ const names = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
     opacity: 0;
   }
 
-  /* the preview: fixed just right of the screen's centre, so it hangs past the column; hover screens only */
+  /* fixed just right of the screen's centre, so it hangs past the column */
   .showcase {
     display: none;
   }

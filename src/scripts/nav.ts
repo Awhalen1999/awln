@@ -1,5 +1,4 @@
-// The tab indicator. Going to another tab, its front edge leads and its back edge catches up, so it stretches toward
-// the new tab and settles.
+// The tab indicator's front edge leads and its back edge catches up, so it stretches toward the new tab.
 
 import { cubicBezier } from 'motion';
 import { bezier, ms } from './site';
@@ -42,7 +41,7 @@ if (nav && indicator) {
       else other.removeAttribute('aria-current');
     }
     cancelAnimationFrame(frame);
-    const [l0, r0] = [left, right]; // from where it is, in case it's mid-move
+    const [l0, r0] = [left, right];
     const l1 = tab.offsetLeft;
     const r1 = l1 + tab.offsetWidth;
     const jump = Math.abs((l1 + r1 - l0 - r0) / 2);

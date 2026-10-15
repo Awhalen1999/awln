@@ -1,8 +1,6 @@
-// The header clock, in St. John's time. Clicking it opens a card below it with whether I'm likely online, the full
-// dial and the 24-hour time; clicking either again, anywhere else, or pressing Escape closes it. The header's tools
-// persist between pages (Page.astro), so this sets up once.
+// The header's tools persist between pages (Page.astro), so this sets up once.
 
-const ONLINE = { from: 8, to: 23 }; // the hours I'm usually up, St. John's time
+const ONLINE = { from: 8, to: 23 };
 const format = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/St_Johns',
   month: 'short',
@@ -33,7 +31,7 @@ if (clock && trigger && card) {
     clock.style.setProperty('--second', `${second * 6}deg`);
 
     const day = `${part('month')} ${part('day')}`;
-    const time = `${part('hour')}:${part('minute')}`; // '09:05'
+    const time = `${part('hour')}:${part('minute')}`;
     const online = hour >= ONLINE.from && hour < ONLINE.to;
     if (date) date.textContent = day;
     if (status) status.textContent = online ? 'Online' : 'Offline';

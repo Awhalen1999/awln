@@ -1,4 +1,3 @@
-<!-- a sun over a horizon; scripts/theme.ts moves the sun and shows the arc it travels on Auto -->
 <button class="toggle" type="button" data-theme-toggle>
   <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
     <path class="arc day" d="M3.5 10 A6.5 6.5 0 0 1 16.5 10" pathLength="10"></path>
@@ -19,7 +18,7 @@
     transition: color var(--fast);
   }
   .toggle:not([data-ready]) {
-    display: none; /* until the script has placed the sun, which also stops it sliding in from the corner */
+    display: none; /* until the script places the sun, so it doesn't slide in */
   }
   .toggle:hover {
     color: var(--muted-hover);

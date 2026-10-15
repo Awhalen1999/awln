@@ -1,12 +1,4 @@
-// The theme toggle, right of the clock. Clicking it goes Auto → Light → Dark → Auto, and the choice is remembered.
-// Auto is light by day in St. John's and dark by night (daylight.ts).
-//
-// The icon is a sun over a horizon. Light pins it overhead and Dark as far below. Auto puts it where the sun is now
-// on its daily lap: up from the left at sunrise, over the top, down to the right at sunset, then round under the
-// line through the night.
-//
-// Page.astro sets the theme before the first paint; this keeps it right from then on. The header's tools persist
-// between pages (Page.astro), so this sets up once.
+// The header's tools persist between pages (Page.astro), so this sets up once.
 
 import { DAY } from './daylight';
 
@@ -15,7 +7,7 @@ type Mode = 'auto' | 'light' | 'dark';
 const MODES: Mode[] = ['auto', 'light', 'dark'];
 const NAMES: Record<Mode, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
 const KEY = 'theme'; // in localStorage; Page.astro reads it too
-const LAP = 6.5; // the radius of the sun's lap around the icon's centre, in the icon's units
+const LAP = 6.5; // radius of the sun's path, in viewBox units
 
 const format = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/St_Johns',
@@ -24,7 +16,7 @@ const format = new Intl.DateTimeFormat('en-US', {
   hourCycle: 'h23',
 });
 
-// the time in St. John's, in hours: 18.5 is 6:30 PM
+// 18.5 is 6:30 PM
 const hoursNow = () => {
   const parts = format.formatToParts(new Date());
   const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value ?? 0);
@@ -33,7 +25,6 @@ const hoursNow = () => {
 
 const isDay = (hours: number) => hours >= DAY.from && hours < DAY.to;
 
-// the next mode round the cycle
 const after = (mode: Mode) => MODES[(MODES.indexOf(mode) + 1) % MODES.length] ?? 'auto';
 
 // how far round its lap the sun is, in turns: 0 rising on the left, ¼ overhead, ½ setting on the right, ¾ underneath
@@ -48,7 +39,7 @@ const load = (): Mode => {
     const saved = localStorage.getItem(KEY);
     return MODES.find((mode) => mode === saved) ?? 'auto';
   } catch {
-    return 'auto'; // storage is blocked
+    return 'auto';
   }
 };
 
@@ -56,7 +47,7 @@ const save = (mode: Mode) => {
   try {
     localStorage.setItem(KEY, mode);
   } catch {
-    // storage is blocked, so the choice lasts until the page reloads
+    // storage is blocked
   }
 };
 
@@ -87,7 +78,7 @@ if (button && sun) {
     draw();
   });
   document.addEventListener('astro:after-swap', draw); // the router gives <html> the new page's attributes, theme and all
-  setInterval(draw, 60_000); // so Auto turns over at sunrise and sunset, and the sun keeps moving
+  setInterval(draw, 60_000); // Auto changes with the time
 
   draw();
   button.dataset.ready = '';
