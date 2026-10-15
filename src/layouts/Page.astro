@@ -1,7 +1,8 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import photo from '../assets/alex.png';
-import diatype from '../assets/fonts/ABCDiatype-Bold.woff2?url';
+import medium from '../assets/fonts/ABCDiatype-Medium.woff2?url';
+import regular from '../assets/fonts/ABCDiatype-Regular.woff2?url';
 import Signature from '../assets/signature.svg';
 import '../styles/global.css';
 
@@ -41,7 +42,8 @@ const time = updated
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="preload" href={diatype} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
     <ClientRouter />
   </head>
   <body>

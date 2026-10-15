@@ -31,6 +31,18 @@
 
 @font-face {
   font-family: "ABC Diatype";
+  src: url("../assets/fonts/ABCDiatype-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype";
+  src: url("../assets/fonts/ABCDiatype-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "ABC Diatype";
   src: url("../assets/fonts/ABCDiatype-Bold.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
