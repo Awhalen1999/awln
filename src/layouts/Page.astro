@@ -86,6 +86,12 @@ const time = updated
       <p>Last updated <a href={onThisDay} target="_blank" data-underline="none"><time datetime={updated.toISOString()}>{date}</time></a> at {time}</p>
       <button class="top" type="button" aria-label="Back to top"><Signature class="signature" aria-hidden="true" /></button>
     </footer>
+    <!-- autoplay ignores reduced motion -->
+    <script is:inline data-astro-rerun>
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (const video of document.querySelectorAll('video')) video.pause();
+      }
+    </script>
     <script>
       import '../scripts/clock';
       import '../scripts/nav';
