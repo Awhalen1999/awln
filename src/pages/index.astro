@@ -4,7 +4,9 @@ import Page from '../layouts/Page.astro';
 // a lead (HTML, so it can hold a link), then a blurred filler: a note for anyone who inspects it
 const lines = [
   {
-    lead: `Hey! I'm <a href="/connect" data-preview="/images/alex-preview.webp /images/alex-demo-1-preview.webp /images/alex-demo-2-preview.webp" data-preview-shape="square">Alex</a>`,
+    // the link and photo preview are off for now; to bring them back:
+    // `Hey! I'm <a href="/connect" data-preview="/images/alex-preview.webp /images/alex-demo-1-preview.webp /images/alex-demo-2-preview.webp" data-preview-shape="square">Alex</a>`
+    lead: "Hey! I'm Alex",
     filler:
       ' Oh you opened devtools to see what this says. Of course you did, you’re a developer. It’s fine, I’d do it too.',
   },
@@ -39,7 +41,7 @@ const lines = [
       }
     </p>
     <button class="reel" data-zoom aria-label="Expand preview">
-      <span class="zoom-card"><video src="/videos/placeholder.mp4" autoplay muted loop playsinline aria-hidden="true"></video></span>
+      <span class="zoom-card"><video src="/videos/koi-lockup.mp4" autoplay muted loop playsinline aria-hidden="true"></video></span>
     </button>
   </main>
 </Page>
