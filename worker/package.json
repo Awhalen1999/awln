@@ -1,0 +1,16 @@
+{
+  "name": "awln-changelog",
+  "private": true,
+  "type": "module",
+  "description": "Every app's releases in one list, for the Work page.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261120.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.165.0"
+  }
+}

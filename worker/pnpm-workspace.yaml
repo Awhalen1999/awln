@@ -1,0 +1,4 @@
+allowBuilds:
+  # both ship their binaries as platform packages; the install scripts only check them
+  esbuild: false
+  workerd: false
