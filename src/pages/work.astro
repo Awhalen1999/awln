@@ -1,58 +1,63 @@
 ---
 import Page from '../layouts/Page.astro';
 
-// placeholders: lorem titles and dates, and free Mixkit flower clips in public/videos
-// (portrait clips on the one-column tiles, landscape on the wide ones)
-const projects = [
-  { title: 'Lorem', date: '02.2026', href: '#', video: 'bougainvillea' },
-  { title: 'Lorem ipsum dolor', date: '01.2026', href: '#', video: 'cherry-blossom' },
-  { title: 'Lorem ipsum dolor sit amet', date: '11.2025', href: '#', video: 'white-flowers' },
-  { title: 'Ipsum dolor', date: '09.2025', href: '#', video: 'branches' },
-  { title: 'Dolor sit amet', date: '06.2025', href: '#', video: 'geraniums' },
-  { title: 'Consectetur adipiscing elit', date: '03.2025', href: '#', video: 'placeholder' },
-  { title: 'Sed do eiusmod', date: '12.2024', href: '#', video: 'meadow' },
-  { title: 'Amet', date: '08.2024', href: '#', video: 'bougainvillea' },
+// The hand, left to right. Each id names the app's icon and its releases in the changelog feed;
+// x, y and r are where its card rests in the fan.
+const apps = [
+  { id: 'mergemole', name: 'MergeMole', x: -118, y: 10, r: -13 },
+  { id: 'pluck', name: 'Pluck', x: -58, y: -2, r: -6 },
+  { id: 'koi', name: 'Koi', x: 0, y: -6, r: 1.5 },
+  { id: 'kaboodle', name: 'Kaboodle', x: 58, y: 0, r: 7 },
+  { id: 'chinese-grandpa', name: 'Chinese Grandpa', x: 120, y: 12, r: 14 },
 ];
-
-// columns each tile takes, three to a row: 1 + 2, 1 + 1 + 1, 3, 2 + 1
-const spans = [1, 2, 1, 1, 1, 3, 2, 1];
 ---
 
 <Page title="Work · Alex Whalen">
   <main>
-    <div class="bento">
+    <div class="hand">
       {
-        projects.map(({ title, date, href, video }, i) => (
-          <a class="tile zoom-card" href={href} style={`--i: ${i}; --span: ${spans[i % spans.length]}`}>
-            <video src={`/videos/${video}.mp4`} autoplay muted loop playsinline aria-hidden="true" />
-            <span class="arrow" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 10 10 4M5 4h5v5" />
-              </svg>
-            </span>
-            <span class="caption">
-              <span class="title">{title}</span>
-              <span class="date">{date}</span>
-            </span>
-          </a>
+        apps.map(({ id, name, x, y, r }, i) => (
+          <button class="card" type="button" style={`--x: ${x}px; --y: ${y}px; --r: ${r}deg; --i: ${i}`}>
+            <img src={`/images/icons/${id}.webp`} alt={name} data-app={id} width="84" height="84" />
+          </button>
         ))
       }
     </div>
+
+    <!-- scripts/work.ts fills it from the changelog worker -->
+    <section class="timeline" aria-label="Changelog">
+      <ol class="releases"></ol>
+      <!-- the releases past the first few wait under a blur, sharpest at the top -->
+      <div class="veil" inert>
+        <span style="--blur: 1px; --from: 80%; --to: 100%"></span>
+        <span style="--blur: 2px; --from: 55%; --to: 80%"></span>
+        <span style="--blur: 4px; --from: 35%; --to: 60%"></span>
+        <span style="--blur: 8px; --from: 20%; --to: 42%"></span>
+        <button class="older" type="button"></button>
+      </div>
+
+      <template>
+        <li class="fold">
+          <div>
+            <article class="release">
+              <img class="logo" alt="" width="28" height="28" />
+              <h2><span class="name"></span> <span class="version"></span> <time class="date"><span class="year"></span><span class="day"></span></time></h2>
+              <p class="lead"></p>
+              <ul class="changes"></ul>
+              <div class="fold rest" inert><div><ul class="changes"></ul></div></div>
+              <button class="more" type="button" aria-expanded="false"></button>
+            </article>
+          </div>
+        </li>
+      </template>
+    </section>
   </main>
 </Page>
 
 <style>
-  /* breaks out of the page's 600px column to 800, centred on it; narrower screens keep the column */
   main {
-    --wide: min(800px, 100vw - 2 * var(--gutter));
-    width: var(--wide);
-    margin-inline: calc((100% - var(--wide)) / 2);
-  }
-
-  /* one column on phones; three on wider screens, where each tile spans its --span */
-  .bento {
     display: grid;
-    gap: var(--gap);
+    gap: 40px;
     /* a 1.4s spring with no bounce, sampled from motion */
     --rise: linear(
       0, 0.044, 0.142, 0.26, 0.38, 0.491, 0.588, 0.671, 0.74, 0.796, 0.841, 0.877, 0.905, 0.927, 0.944, 0.958, 0.968,
@@ -60,75 +65,307 @@ const spans = [1, 2, 1, 1, 1, 3, 2, 1];
     );
   }
 
-  /* .zoom-card gives the same rounded hairline frame as the landing's video */
-  .tile {
-    aspect-ratio: 4 / 5;
-    background: #000;
-    color: #fff;
-    text-decoration: none;
+  .card,
+  .release {
     animation:
       fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
       rise 1.4s var(--rise) backwards;
     animation-delay: calc(var(--i) * 60ms);
   }
-  @media (min-width: 768px) {
-    .bento {
-      grid-template-columns: repeat(3, 1fr);
-      grid-auto-rows: calc(var(--wide) * 0.45); /* scales with the width */
-    }
-    .tile {
-      grid-column: span var(--span);
-      aspect-ratio: auto;
-    }
-  }
-  .tile video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: scale var(--slow) var(--ease-out);
-  }
-  .tile:hover video {
-    scale: 1.03;
-  }
 
-  .arrow {
-    position: absolute;
-    top: 16px;
-    right: 16px;
+  /* the hand: hovering a card lifts it and squares it up, and its neighbours shift aside */
+  .hand {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: rgb(0 0 0 / 0.35);
-    backdrop-filter: blur(8px);
-    transition: background var(--fast);
+    height: 176px;
   }
-  .tile:hover .arrow {
-    background: rgb(0 0 0 / 0.6);
+  .card {
+    --push: 0px;
+    grid-area: 1 / 1;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: none;
+    cursor: pointer;
+    transform: translate(calc(var(--x) + var(--push)), var(--y)) rotate(var(--r));
+    transition: transform var(--slow) var(--ease-out);
+  }
+  .card img {
+    display: block;
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 1px 3px rgb(0 0 0 / 0.08),
+      0 12px 22px -12px rgb(0 0 0 / 0.4);
+    transition: box-shadow var(--slow) var(--ease-out);
+  }
+  .card:focus-visible {
+    outline: var(--stroke) solid var(--fg);
+    outline-offset: 4px;
+  }
+  @media (hover: hover) {
+    .card:is(:hover, :focus-visible) {
+      z-index: 1;
+      transform: translate(var(--x), calc(var(--y) - 14px)) rotate(calc(var(--r) / 4)) scale(1.12);
+    }
+    .card:is(:hover, :focus-visible) img {
+      box-shadow:
+        0 0 0 1px var(--hairline),
+        0 2px 4px rgb(0 0 0 / 0.08),
+        0 26px 34px -16px rgb(0 0 0 / 0.5);
+    }
+    /* 10px for the cards beside it, half that one further out */
+    .card:is(:hover, :focus-visible) ~ .card {
+      --push: 5px;
+    }
+    .card:is(:hover, :focus-visible) + .card {
+      --push: 10px;
+    }
+    .card:has(~ .card:is(:hover, :focus-visible)) {
+      --push: -5px;
+    }
+    .card:has(+ .card:is(:hover, :focus-visible)) {
+      --push: -10px;
+    }
   }
 
-  /* a soft scrim under the words, so they read over any frame */
-  .caption {
-    position: absolute;
-    inset: auto 0 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: var(--gap);
-    padding: 48px 20px 18px;
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
+  /* folds shut while inert: its one child shrinks to nothing as it fades */
+  .fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--slow) var(--ease-out),
+      opacity var(--base);
   }
-  .title {
+  .fold > div {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 8px; /* room for a logo's hover */
+  }
+  .fold[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+
+  /* the changelog: a line on the left, darker down to the middle of the window (scripts/work.ts) */
+  .timeline {
+    --rail: 8px; /* where the rail runs */
+    --text: 36px; /* where each release's words start */
+    --start: 52px; /* each node, level with its release's name */
+    position: relative;
+  }
+  .timeline:has(.veil:not([inert])) {
+    padding-bottom: var(--group); /* room for the button */
+  }
+  .releases {
+    position: relative;
+    isolation: isolate; /* so the rail can sit under the nodes */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .releases::before,
+  .releases::after {
+    content: "";
+    position: absolute;
+    left: var(--rail);
+    top: var(--start);
+    z-index: -1;
+    width: 1.5px;
+    translate: -50% 0;
+    background: var(--muted);
+  }
+  /* it stops at the last dot (scripts/work.ts sets --end) */
+  .releases::before {
+    bottom: var(--end, 0px);
+  }
+  /* the stretch already scrolled past */
+  .releases::after {
+    height: calc((100% - var(--start) - var(--end, 0px)) * var(--drawn, 0));
+    background: var(--fg);
+  }
+
+  .release {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    padding: 0 0 88px var(--text);
+  }
+  /* its node, a dot on the line */
+  .release::before {
+    content: "";
+    position: absolute;
+    left: var(--rail);
+    top: var(--start);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    translate: -50% -50%;
+    transition: background var(--fast);
+  }
+  [data-lit] .release::before {
+    background: var(--fg);
+  }
+
+  /* each one tilted a little differently */
+  .logo {
+    margin-bottom: 6px; /* plus the release's gap */
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 6px 10px -6px rgb(0 0 0 / 0.35);
+    rotate: var(--tilt, -6deg);
+    transition:
+      rotate var(--slow) var(--ease-out),
+      scale var(--slow) var(--ease-out),
+      translate var(--slow) var(--ease-out);
+  }
+  .releases > :nth-child(even) {
+    --tilt: 5deg;
+  }
+  .releases > :nth-child(3n) {
+    --tilt: -3deg;
+  }
+  .logo:hover {
+    rotate: 0deg;
+    scale: 1.12;
+    translate: 0 -2px;
+  }
+
+  h2 {
+    margin: 0;
+    font: inherit;
+    font-size: 17px;
+    line-height: 24px;
     font-weight: 500;
   }
+  .version,
   .date {
-    flex: none;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 13px;
-    color: rgb(255 255 255 / 0.7);
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .date {
+    font-size: var(--text);
+  }
+  .date::before {
+    content: "· ";
+  }
+  .year {
+    display: none;
+  }
+  .lead,
+  .changes {
+    line-height: 1.6;
+  }
+  .lead {
+    color: light-dark(#52525b, #d4d4d8);
+  }
+  .lead:empty {
+    display: none; /* a release with no notes */
+  }
+  .changes {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: light-dark(#71717a, #a1a1aa);
+  }
+  .rest .changes {
+    margin-top: 8px;
+  }
+
+  .more,
+  .older {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 500 11px / 1.5 var(--font);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color var(--fast),
+      background var(--fast);
+  }
+  .more {
+    margin-top: 6px;
+  }
+  .more:hover,
+  .older:hover {
+    color: var(--fg);
+  }
+
+  .veil {
+    position: absolute;
+    left: calc(-1 * var(--gutter));
+    right: calc(-1 * var(--gutter));
+    bottom: 0;
+    height: 260px;
+    background: linear-gradient(to top, var(--bg) 18%, transparent 70%);
+    pointer-events: none;
+    transition: opacity var(--base);
+  }
+  .veil[inert] {
+    opacity: 0;
+  }
+  .veil span {
+    position: absolute;
+    inset: 0;
+    backdrop-filter: blur(var(--blur));
+    mask-image: linear-gradient(to top, #000 var(--from), transparent var(--to));
+  }
+  .older {
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    translate: -50% 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.1em;
+    pointer-events: auto;
+  }
+  .older:hover {
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+  }
+
+  /* wide enough for a column of dates left of the rail */
+  @media (min-width: 600px) {
+    .timeline {
+      --rail: 72px;
+      --text: 104px;
+    }
+    /* a faint year over the day, the day level with the node */
+    .date {
+      position: absolute;
+      left: 0;
+      top: calc(var(--start) - 20px);
+      width: calc(var(--rail) - 20px);
+      display: grid;
+      justify-items: end;
+      font-variant-numeric: tabular-nums; /* so the dates line up */
+      text-transform: uppercase;
+    }
+    .date::before {
+      content: none;
+    }
+    .year {
+      display: block;
+      font-size: 9px;
+      line-height: 12px;
+      letter-spacing: 0.12em;
+      color: color-mix(in srgb, var(--muted) 60%, var(--bg));
+    }
+    .day {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 16px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
   }
 
   @keyframes fade-in {
@@ -142,7 +379,8 @@ const spans = [1, 2, 1, 1, 1, 3, 2, 1];
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tile {
+    .card,
+    .release {
       animation: none;
     }
   }
