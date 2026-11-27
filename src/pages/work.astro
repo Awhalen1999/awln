@@ -148,11 +148,15 @@ const apps = [
     display: flex;
     flex-direction: column;
     gap: 40px;
-    /* a 1.4s spring with no bounce, sampled from motion */
+  }
+  /* a 1.4s spring with no bounce, sampled from motion, and the move into place on it, quicker. On the body, so the
+     header and nav have them too */
+  :global(body) {
     --rise: linear(
       0, 0.044, 0.142, 0.26, 0.38, 0.491, 0.588, 0.671, 0.74, 0.796, 0.841, 0.877, 0.905, 0.927, 0.944, 0.958, 0.968,
       0.976, 0.982, 0.986, 0.99, 0.992, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1
     );
+    --move: 0.8s;
   }
 
   .card,
@@ -168,7 +172,9 @@ const apps = [
     display: grid;
     place-items: center;
     height: var(--hand);
-    transition: height var(--slow) var(--ease-out);
+    transition:
+      height var(--slow) var(--ease-out),
+      transform var(--move) var(--rise);
   }
   .card {
     --push: 0px;
@@ -235,9 +241,6 @@ const apps = [
   /* an app open (scripts/work.ts): the hand folds into a row of dots, the open app's larger and solid. Its dot takes you
      back; the others move to their app */
   main[data-open] .hand {
-    position: sticky;
-    top: 24px;
-    z-index: 2;
     height: var(--dots);
   }
   main[data-open] .card {
@@ -265,15 +268,12 @@ const apps = [
       background: var(--fg);
     }
   }
-  /* while an app is open the page has two places to rest, and snaps to one or the other: the top, and the app in place
-     under the dots (below). Sideways swipes move between apps rather than going back a page, and the footer steps out */
+  /* while an app is open the page holds still, with two places to be: the top, and the app in place (below), which one
+     scroll, swipe or arrow key moves between (scripts/work.ts). Sideways swipes move between apps rather than going back
+     a page, and the footer steps out */
   :global(html:has(main[data-open])) {
-    overscroll-behavior-x: none;
-    scroll-snap-type: y mandatory;
-  }
-  :global(html:has(main[data-open]) body) {
-    padding-bottom: 0;
-    scroll-snap-align: start;
+    overflow: hidden;
+    overscroll-behavior: none;
   }
   :global(html:has(main[data-open]) body > footer) {
     display: none;
@@ -285,7 +285,8 @@ const apps = [
   .showcase {
     transition:
       opacity var(--base),
-      translate var(--slow) var(--ease-out);
+      translate var(--slow) var(--ease-out),
+      transform var(--move) var(--rise);
   }
   [data-leaving] {
     opacity: 0;
@@ -305,16 +306,10 @@ const apps = [
   .timeline[data-back] .release {
     animation: none;
   }
-  /* the app in place is the end of the page, exactly: its name 88px down (PIN in scripts/work.ts), just under the stuck
-     dots, and the rest of the window below. The devices are sized to fit in it; clipping makes sure nothing scrolls on */
   .showcase {
     display: flex;
     flex-direction: column;
     gap: 32px;
-    height: calc(100dvh - 88px);
-    overflow-y: clip;
-    scroll-snap-align: start;
-    scroll-margin-top: 88px;
     animation:
       fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
       rise 1.4s var(--rise) backwards;
@@ -341,7 +336,7 @@ const apps = [
     transition:
       opacity var(--base),
       translate var(--slow) var(--ease-out),
-      scale var(--slow) var(--ease-out);
+      scale var(--move) var(--rise);
   }
   [data-pos="before"],
   [data-pos="after"] {
@@ -389,6 +384,7 @@ const apps = [
   }
   .device {
     transform-origin: 50% 0;
+    scale: 0.96;
   }
 
   /* the way back, top left and level with the stuck dots, there from the moment an app opens */
@@ -427,33 +423,36 @@ const apps = [
     border-radius: 6px;
   }
 
-  /* the depth. Scrolling from the top to the app in place, the header and nav shrink, fade and soften as they go, and
-     the open device comes forward (--p runs 0 to 1, scripts/work.ts) */
-  /* a bar of the page's colour behind the dots and the way back, across the window, so what scrolls past slips under */
-  main[data-open] .hand::before {
-    content: "";
-    position: absolute;
-    top: -24px;
-    left: 50%;
-    z-index: -1;
-    width: 100vw;
-    height: 96px;
-    translate: -50% 0;
-    background: linear-gradient(var(--bg) 70%, transparent);
-    opacity: var(--p, 0);
-    pointer-events: none;
+  /* the app in place: it rises to 88px down, its name just under the dots, which go up level with the way back, and the
+     device comes forward. The header and nav fall back behind it, shrinking toward the gap between them as they fade, so
+     the page seems to move away rather than scroll. All on the rise, both ways (--travel is how far down the hand starts,
+     scripts/work.ts) */
+  main[data-placed] .hand {
+    transform: translateY(calc(24px - var(--travel)));
+  }
+  main[data-placed] .showcase {
+    transform: translateY(calc(-1 * var(--travel)));
+  }
+  main[data-placed] .device {
+    scale: 1;
+  }
+  :global(body > header) {
+    transform-origin: 50% 100%;
+  }
+  :global(body > nav) {
+    transform-origin: 50% 0;
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html:has(main[data-open]) body > header),
-    :global(html:has(main[data-open]) body > nav) {
-      transform-origin: 50% 0;
-      scale: calc(1 - var(--p, 0) * 0.08);
-      opacity: max(0, 1 - var(--p, 0) * 1.5);
-      filter: blur(calc(var(--p, 0) * 4px));
+    :global(body > :is(header, nav)) {
+      transition: var(--move) var(--rise);
+      transition-property: scale, opacity, filter, visibility;
     }
-    main[data-open] .device {
-      scale: calc(0.96 + var(--p, 0) * 0.04);
-    }
+  }
+  :global(html:has(main[data-placed]) body > :is(header, nav)) {
+    scale: 0.9;
+    opacity: 0;
+    filter: blur(8px);
+    visibility: hidden;
   }
 
   /* the devices, drawn in CSS. Each is sized to fit under the app's name in the smallest the window gets (240px is the
@@ -845,6 +844,12 @@ const apps = [
     }
     [data-leaving] {
       translate: none;
+    }
+    .hand,
+    .showcase,
+    .title,
+    .device {
+      transition: none;
     }
   }
 </style>

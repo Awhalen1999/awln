@@ -123,17 +123,18 @@ eachPage(() => {
 });
 
 // Opening an app: clicking a card folds the hand into a row of dots and swaps the changelog for the showcase, the app's
-// name and line over its device. Scrolling snaps it into place under the dots (the CSS). The open app's dot, the Work
-// link or Escape goes back; another dot, a sideways swipe or the arrow keys move between apps.
-const SWIPE = 40; // px of sideways scroll that moves one app
-const PIN = 88; // px from the top of the window where the app's name and devices stop, fully come forward
+// name and line over its device. One scroll, swipe or arrow key down moves it into place under the dots, and up moves
+// it back (the CSS). The open app's dot, the Work link or Escape goes back; another dot, a sideways swipe or the side
+// arrow keys move between apps.
+const SWIPE = 40; // px of scroll that counts as one move
 
 eachPage(() => {
   const main = document.querySelector<HTMLElement>('main:has(> .hand)');
+  const hand = main?.querySelector<HTMLElement>('.hand');
   const timeline = main?.querySelector<HTMLElement>('.timeline');
   const showcase = main?.querySelector<HTMLElement>('.showcase');
   const back = main?.querySelector<HTMLButtonElement>('.back');
-  if (!main || !timeline || !showcase || !back) return;
+  if (!main || !hand || !timeline || !showcase || !back) return;
 
   const cards = [...main.querySelectorAll<HTMLButtonElement>('.card')];
   const icons = cards.map((card) => card.querySelector('img') as HTMLImageElement);
@@ -144,24 +145,20 @@ eachPage(() => {
   const controller = new AbortController();
   const { signal } = controller;
   let open = -1; // the app showing, or -1 for the changelog
+  let placed = false; // the app moved up into place
   let timer = 0; // the changelog and the showcase trading places
-  let closing = false; // scrolling back to the top before folding the dots out
-  let rewind = 0;
+  let rewind = 0; // moving back from in place before folding the dots out
 
-  // the depth: how far the page has come from the top to the app in place, 0 to 1 (see the CSS)
-  const root = document.documentElement;
-  let frame = 0;
-  const depth = () => {
-    frame = 0;
-    const p = open < 0 || showcase.hidden ? 0 : Math.min(1, scrollY / Math.max(1, showcase.offsetTop - PIN));
-    if (p > 0) root.style.setProperty('--p', p.toFixed(4));
-    else root.style.removeProperty('--p');
+  // how far down the page the hand starts, which is how far everything moves to be in place
+  const measure = () => main.style.setProperty('--travel', `${hand.offsetTop}px`);
+  addEventListener('resize', measure, { signal });
+  const settle = (to: boolean) => {
+    clearTimeout(rewind);
+    if (open < 0 || to === placed) return;
+    placed = to;
+    measure();
+    main.toggleAttribute('data-placed', placed);
   };
-  const queue = () => {
-    frame ||= requestAnimationFrame(depth);
-  };
-  addEventListener('scroll', queue, { passive: true, signal });
-  addEventListener('resize', queue, { signal });
 
   // the open app's name and device in place, the others waiting either side of it
   const place = () => {
@@ -174,7 +171,6 @@ eachPage(() => {
   };
 
   const go = (next: number) => {
-    closing = false;
     clearTimeout(rewind);
     if (next === open || next < -1 || next >= cards.length) return;
     const was = open;
@@ -201,27 +197,16 @@ eachPage(() => {
       leaving.removeAttribute('data-leaving');
       entering.hidden = false;
       if (open < 0) timeline.dataset.back = '';
-      queue();
     }, swap);
   };
 
-  // the way out plays the way in backwards: from the app in place, the page scrolls back to the top first, then the
-  // dots unfold
-  const finish = () => {
-    clearTimeout(rewind);
-    if (closing) go(-1);
-  };
+  // the way out plays the way in backwards: from the app in place, it moves back down first, then the dots unfold
   const close = () => {
     if (open < 0) return;
-    if (scrollY < 1 || reduce.matches) {
-      if (scrollY > 0) scrollTo({ top: 0 });
-      go(-1);
-      return;
-    }
-    closing = true;
-    addEventListener('scrollend', finish, { once: true, signal });
-    rewind = window.setTimeout(finish, 600); // for browsers without scrollend
-    scrollTo({ top: 0, behavior: 'smooth' });
+    const was = placed;
+    settle(false);
+    if (was && !reduce.matches) rewind = window.setTimeout(() => go(-1), ms('--base'));
+    else go(-1);
   };
   const step = (by: number) => {
     if (open >= 0) go(Math.min(cards.length - 1, Math.max(0, open + by)));
@@ -238,30 +223,36 @@ eachPage(() => {
       if (event.key === 'Escape') close();
       if (event.key === 'ArrowRight') step(1);
       if (event.key === 'ArrowLeft') step(-1);
+      if (event.key === 'ArrowDown' || event.key === 'PageDown') settle(true);
+      if (event.key === 'ArrowUp' || event.key === 'PageUp') settle(false);
     },
     { signal },
   );
 
-  // one sideways swipe moves one app; the rest of its momentum can't carry on into the next
+  // one scroll makes one move: sideways to the next app, down into place or up out of it. The rest of its momentum
+  // can't carry on into another
   let dx = 0;
+  let dy = 0;
   let last = 0;
   let lockUntil = 0;
   addEventListener(
     'wheel',
     (event) => {
-      if (open < 0 || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (open < 0) return;
       const now = event.timeStamp;
-      if (now - last > 200) dx = 0;
+      if (now - last > 200) dx = dy = 0;
       last = now;
       if (now < lockUntil) {
         lockUntil = now + 250;
         return;
       }
       dx += event.deltaX;
-      if (Math.abs(dx) < SWIPE) return;
+      dy += event.deltaY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return;
       lockUntil = now + 250;
-      step(Math.sign(dx));
-      dx = 0;
+      if (Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx));
+      else settle(dy > 0);
+      dx = dy = 0;
     },
     { passive: true, signal },
   );
@@ -282,7 +273,9 @@ eachPage(() => {
       const x = t.clientX - touch.x;
       const y = t.clientY - touch.y;
       touch = null;
-      if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) step(x < 0 ? 1 : -1);
+      if (Math.max(Math.abs(x), Math.abs(y)) < 50) return;
+      if (Math.abs(x) > Math.abs(y)) step(x < 0 ? 1 : -1);
+      else settle(y < 0);
     },
     { passive: true, signal },
   );
@@ -290,7 +283,6 @@ eachPage(() => {
   return () => {
     controller.abort();
     clearTimeout(timer);
-    cancelAnimationFrame(frame);
-    root.style.removeProperty('--p');
+    clearTimeout(rewind);
   };
 });
