@@ -2,13 +2,54 @@
 import Page from '../layouts/Page.astro';
 
 // The hand, left to right. Each id names the app's icon and its releases in the changelog feed;
-// x, y and r are where its card rests in the fan.
+// x, y and r are where its card rests in the fan. Opened, an app shows its name, a line about it (from its own site)
+// and the device it runs on.
 const apps = [
-  { id: 'mergemole', name: 'MergeMole', x: -118, y: 10, r: -13 },
-  { id: 'pluck', name: 'Pluck', x: -58, y: -2, r: -6 },
-  { id: 'koi', name: 'Koi', x: 0, y: -6, r: 1.5 },
-  { id: 'kaboodle', name: 'Kaboodle', x: 58, y: 0, r: 7 },
-  { id: 'chinese-grandpa', name: 'Chinese Grandpa', x: 120, y: 12, r: 14 },
+  {
+    id: 'mergemole',
+    name: 'MergeMole',
+    x: -118,
+    y: 10,
+    r: -13,
+    device: 'mac',
+    line: 'Your pull requests, triaged in the menu bar by on-device AI.',
+  },
+  {
+    id: 'pluck',
+    name: 'Pluck',
+    x: -58,
+    y: -2,
+    r: -6,
+    device: 'mac',
+    line: 'A screenshot shelf that lives in your Mac’s notch.',
+  },
+  {
+    id: 'koi',
+    name: 'Koi',
+    x: 0,
+    y: -6,
+    r: 1.5,
+    device: 'mac',
+    line: 'The best parts of every browser, with the bad parts fixed.',
+  },
+  {
+    id: 'kaboodle',
+    name: 'Kaboodle',
+    x: 58,
+    y: 0,
+    r: 7,
+    device: 'phone',
+    line: 'Personalized packing lists for every trip.',
+  },
+  {
+    id: 'chinese-grandpa',
+    name: 'Chinese Grandpa',
+    x: 120,
+    y: 12,
+    r: 14,
+    device: 'phone',
+    line: 'Daily exercise routines, the Chinese grandpa way.',
+  },
 ];
 ---
 
@@ -45,18 +86,67 @@ const apps = [
               <p class="lead"></p>
               <ul class="changes"></ul>
               <div class="fold rest" inert><div><ul class="changes"></ul></div></div>
-              <button class="more" type="button" aria-expanded="false"></button>
+              <button class="more" type="button" aria-expanded="false">
+                <span></span>
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 4 2.5 2.5L7.5 4"></path></svg>
+              </button>
             </article>
           </div>
         </li>
       </template>
     </section>
+
+    <!-- an app, open (scripts/work.ts): its name and a line about it over the device it runs on. The screens are
+         placeholders until there are recordings: swap a <video class="screen"> in for a striped one -->
+    <section class="showcase" aria-label="Apps" hidden>
+      <div class="titles">
+        {
+          apps.map(({ id, name, line }) => (
+            <div class="title" data-app={id}>
+              <h2>
+                <img src={`/images/icons/${id}.webp`} alt="" width="26" height="26" />
+                {name}
+              </h2>
+              <p>{line}</p>
+            </div>
+          ))
+        }
+      </div>
+      <div class="stage">
+        {
+          apps.map(({ id, device }) =>
+            device === 'mac' ? (
+              <div class="device mac" data-app={id} aria-hidden="true">
+                <div class="lid">
+                  <div class="screen" />
+                </div>
+                <div class="base" />
+              </div>
+            ) : (
+              <div class="device phone" data-app={id} aria-hidden="true">
+                <div class="screen" />
+              </div>
+            ),
+          )
+        }
+      </div>
+    </section>
+
+    <!-- the way back, while an app is open -->
+    <button class="back" type="button">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 2 5.5l3 3"></path><path d="M2.5 5.5h6a3.5 3.5 0 0 1 0 7H7"></path></svg>
+      Work
+    </button>
   </main>
 </Page>
 
 <style>
+  /* flex rather than grid, so the dots and the device can stick (a grid item can't leave its cell) */
   main {
-    display: grid;
+    --hand: 176px; /* the hand's height */
+    --dots: 48px; /* and the row of dots it folds into */
+    display: flex;
+    flex-direction: column;
     gap: 40px;
     /* a 1.4s spring with no bounce, sampled from motion */
     --rise: linear(
@@ -77,27 +167,40 @@ const apps = [
   .hand {
     display: grid;
     place-items: center;
-    height: 176px;
+    height: var(--hand);
+    transition: height var(--slow) var(--ease-out);
   }
   .card {
     --push: 0px;
+    position: relative;
     grid-area: 1 / 1;
+    width: 84px;
+    height: 84px;
     padding: 0;
     border: 0;
     border-radius: 24px;
-    background: none;
+    background: transparent;
     cursor: pointer;
     transform: translate(calc(var(--x) + var(--push)), var(--y)) rotate(var(--r));
-    transition: transform var(--slow) var(--ease-out);
+    transition:
+      transform var(--slow) var(--ease-out),
+      width var(--slow) var(--ease-out),
+      height var(--slow) var(--ease-out),
+      border-radius var(--slow) var(--ease-out),
+      background var(--fast);
   }
   .card img {
     display: block;
+    width: 100%;
+    height: 100%;
     border-radius: 20px;
     box-shadow:
       0 0 0 1px var(--hairline),
       0 1px 3px rgb(0 0 0 / 0.08),
       0 12px 22px -12px rgb(0 0 0 / 0.4);
-    transition: box-shadow var(--slow) var(--ease-out);
+    transition:
+      box-shadow var(--slow) var(--ease-out),
+      opacity var(--fast);
   }
   .card:focus-visible {
     outline: var(--stroke) solid var(--fg);
@@ -129,6 +232,318 @@ const apps = [
     }
   }
 
+  /* an app open (scripts/work.ts): the hand folds into a row of dots, the open app's larger and solid. Its dot takes you
+     back; the others move to their app */
+  main[data-open] .hand {
+    position: sticky;
+    top: 24px;
+    z-index: 2;
+    height: var(--dots);
+  }
+  main[data-open] .card {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    transform: translate(calc((var(--i) - 2) * 18px), 0);
+  }
+  main[data-open] .card img {
+    opacity: 0;
+  }
+  main[data-open] .card[aria-current] {
+    width: 10px;
+    height: 10px;
+    background: var(--fg);
+  }
+  main[data-open] .card::before {
+    content: "";
+    position: absolute;
+    inset: -8px; /* a target bigger than the dot */
+  }
+  @media (hover: hover) {
+    main[data-open] .card:hover {
+      background: var(--fg);
+    }
+  }
+  /* while an app is open the page has two places to rest, and snaps to one or the other: the top, and the app in place
+     under the dots (below). Sideways swipes move between apps rather than going back a page, and the footer steps out */
+  :global(html:has(main[data-open])) {
+    overscroll-behavior-x: none;
+    scroll-snap-type: y mandatory;
+  }
+  :global(html:has(main[data-open]) body) {
+    padding-bottom: 0;
+    scroll-snap-align: start;
+  }
+  :global(html:has(main[data-open]) body > footer) {
+    display: none;
+  }
+
+  /* the changelog and the showcase trade places. The one leaving fades where it is: the hand folding or unfolding above
+     would shift it, so it moves the other way by as much, on the same curve. The one arriving comes in with the rise */
+  .timeline,
+  .showcase {
+    transition:
+      opacity var(--base),
+      translate var(--slow) var(--ease-out);
+  }
+  [data-leaving] {
+    opacity: 0;
+  }
+  .timeline[data-leaving] {
+    translate: 0 calc(var(--hand) - var(--dots));
+  }
+  .showcase[data-leaving] {
+    translate: 0 calc(var(--dots) - var(--hand));
+  }
+  /* back from an app, the changelog comes in whole, as the showcase does, rather than release by release */
+  .timeline[data-back] {
+    animation:
+      fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
+      rise 1.4s var(--rise) backwards;
+  }
+  .timeline[data-back] .release {
+    animation: none;
+  }
+  /* the app in place is the end of the page, exactly: its name 88px down (PIN in scripts/work.ts), just under the stuck
+     dots, and the rest of the window below. The devices are sized to fit in it; clipping makes sure nothing scrolls on */
+  .showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    height: calc(100dvh - 88px);
+    overflow-y: clip;
+    scroll-snap-align: start;
+    scroll-margin-top: 88px;
+    animation:
+      fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
+      rise 1.4s var(--rise) backwards;
+  }
+  .showcase[hidden] {
+    display: none;
+  }
+
+  /* every app's name and device, stacked: the open app's showing, the others waiting either side, so moving between
+     apps slides one out and the next in (scripts/work.ts sets data-pos) */
+  .titles,
+  .stage {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+  }
+  /* a name whose line runs shorter sits low, so it's always the same distance above the device */
+  .titles {
+    align-items: end;
+  }
+  .title,
+  .device {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--base),
+      translate var(--slow) var(--ease-out),
+      scale var(--slow) var(--ease-out);
+  }
+  [data-pos="before"],
+  [data-pos="after"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-pos="before"] {
+    translate: -16px 0;
+  }
+  [data-pos="after"] {
+    translate: 16px 0;
+  }
+
+  /* the open app's name and a line about it */
+  .title {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .title h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font: inherit;
+    font-size: 17px;
+    line-height: 26px;
+    font-weight: 500;
+  }
+  .title img {
+    border-radius: 7px;
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  .title p {
+    color: light-dark(#434445, #d4d4d8);
+    text-wrap: balance;
+  }
+
+  /* the devices, across the whole window so the Mac can be wider than the column, and centred */
+  .stage {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    overflow-x: clip;
+  }
+  .device {
+    transform-origin: 50% 0;
+  }
+
+  /* the way back, top left and level with the stuck dots, there from the moment an app opens */
+  .back {
+    position: fixed;
+    top: 36px;
+    left: clamp(16px, 3vw, 40px);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    line-height: 24px;
+    color: light-dark(#434445, #d4d4d8);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--base),
+      visibility var(--base),
+      color var(--fast);
+  }
+  main[data-open] .back {
+    opacity: 1;
+    visibility: visible;
+  }
+  .back:hover {
+    color: var(--fg);
+  }
+  .back:focus-visible {
+    outline: var(--stroke) solid var(--fg);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+
+  /* the depth. Scrolling from the top to the app in place, the header and nav shrink, fade and soften as they go, and
+     the open device comes forward (--p runs 0 to 1, scripts/work.ts) */
+  /* a bar of the page's colour behind the dots and the way back, across the window, so what scrolls past slips under */
+  main[data-open] .hand::before {
+    content: "";
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    z-index: -1;
+    width: 100vw;
+    height: 96px;
+    translate: -50% 0;
+    background: linear-gradient(var(--bg) 70%, transparent);
+    opacity: var(--p, 0);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(main[data-open]) body > header),
+    :global(html:has(main[data-open]) body > nav) {
+      transform-origin: 50% 0;
+      scale: calc(1 - var(--p, 0) * 0.08);
+      opacity: max(0, 1 - var(--p, 0) * 1.5);
+      filter: blur(calc(var(--p, 0) * 4px));
+    }
+    main[data-open] .device {
+      scale: calc(0.96 + var(--p, 0) * 0.04);
+    }
+  }
+
+  /* the devices, drawn in CSS. Each is sized to fit under the app's name in the smallest the window gets (240px is the
+     stop, a two-line name, the gap and a margin), so the whole device shows in place, and every detail is a share of its
+     width (--w), so it holds its proportions from a phone to a desktop */
+  .mac {
+    --w: min(800px, (100vw - 2 * var(--gutter)) / 1.1, (100svh - 240px) * 1.5); /* 1.1 for the base's overhang */
+    width: var(--w);
+  }
+  .lid {
+    position: relative;
+    padding: calc(var(--w) * 0.015);
+    border-radius: calc(var(--w) * 0.03);
+    background: #0d0d0f;
+    box-shadow:
+      inset 0 0 0 1px #2c2c30,
+      0 40px 80px -40px rgb(0 0 0 / 0.5);
+  }
+  /* the notch */
+  .lid::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) * 0.015);
+    left: 50%;
+    z-index: 1;
+    width: calc(var(--w) * 0.12);
+    height: calc(var(--w) * 0.022);
+    translate: -50% 0;
+    border-radius: 0 0 calc(var(--w) * 0.01) calc(var(--w) * 0.01);
+    background: #0d0d0f;
+  }
+  .base {
+    height: calc(var(--w) * 0.0175);
+    margin: 0 -5%;
+    border-radius: 2px 2px calc(var(--w) * 0.02) calc(var(--w) * 0.02);
+    background: linear-gradient(light-dark(#e4e4e7, #3f3f46), light-dark(#a1a1aa, #18181b));
+    box-shadow: inset 0 1px 0 light-dark(#fff, #52525b);
+  }
+  /* where the lid opens */
+  .base::after {
+    content: "";
+    display: block;
+    width: 16%;
+    height: 45%;
+    margin: 0 auto;
+    border-radius: 0 0 calc(var(--w) * 0.01) calc(var(--w) * 0.01);
+    background: rgb(0 0 0 / 0.12);
+  }
+  .phone {
+    --w: min(300px, 72vw, (100svh - 240px) * 0.47);
+    position: relative;
+    width: var(--w);
+    padding: calc(var(--w) * 0.033);
+    border-radius: calc(var(--w) * 0.18);
+    background: #0d0d0f;
+    box-shadow:
+      inset 0 0 0 1px #2c2c30,
+      0 40px 80px -40px rgb(0 0 0 / 0.5);
+  }
+  /* the Dynamic Island */
+  .phone::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--w) * 0.073);
+    left: 50%;
+    z-index: 1;
+    width: calc(var(--w) * 0.307);
+    height: calc(var(--w) * 0.087);
+    translate: -50% 0;
+    border-radius: 999px;
+    background: #000;
+  }
+  /* the striped placeholder the Pluck site uses until there's a recording */
+  .screen {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: calc(var(--w) * 0.0125);
+    background: repeating-linear-gradient(
+      -45deg,
+      light-dark(#ececf0, #1c1c1f) 0 14px,
+      light-dark(#e3e3e8, #232327) 14px 28px
+    );
+  }
+  .phone .screen {
+    aspect-ratio: 600 / 1304;
+    border-radius: calc(var(--w) * 0.147);
+  }
+
   /* folds shut while inert: its one child shrinks to nothing as it fades */
   .fold {
     display: grid;
@@ -150,8 +565,9 @@ const apps = [
   /* the changelog: a line on the left, darker down to the middle of the window (scripts/work.ts) */
   .timeline {
     --rail: 8px; /* where the rail runs */
-    --text: 36px; /* where each release's words start */
+    --indent: 36px; /* where each release's words start */
     --start: 52px; /* each node, level with its release's name */
+    --line: 2px; /* the line's thickness */
     position: relative;
   }
   .timeline:has(.veil:not([inert])) {
@@ -171,18 +587,18 @@ const apps = [
     left: var(--rail);
     top: var(--start);
     z-index: -1;
-    width: 1.5px;
+    width: var(--line);
     translate: -50% 0;
-    background: var(--muted);
   }
-  /* it stops at the last dot (scripts/work.ts sets --end) */
+  /* dotted, a dot as tall as the line is wide; it stops at the last dot (scripts/work.ts sets --end) */
   .releases::before {
     bottom: var(--end, 0px);
+    background: repeating-linear-gradient(var(--muted) 0 var(--line), transparent var(--line) calc(var(--line) * 3.5));
   }
   /* the stretch already scrolled past */
   .releases::after {
     height: calc((100% - var(--start) - var(--end, 0px)) * var(--drawn, 0));
-    background: var(--fg);
+    background: var(--accent);
   }
 
   .release {
@@ -190,7 +606,7 @@ const apps = [
     display: grid;
     justify-items: start;
     gap: 6px;
-    padding: 0 0 88px var(--text);
+    padding: 0 0 72px var(--indent);
   }
   /* its node, a dot on the line */
   .release::before {
@@ -198,15 +614,15 @@ const apps = [
     position: absolute;
     left: var(--rail);
     top: var(--start);
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--muted);
     translate: -50% -50%;
     transition: background var(--fast);
   }
   [data-lit] .release::before {
-    background: var(--fg);
+    background: var(--accent);
   }
 
   /* each one tilted a little differently */
@@ -233,6 +649,15 @@ const apps = [
     scale: 1.12;
     translate: 0 -2px;
   }
+  /* pointing anywhere at a release squares its icon up and brings its date forward */
+  @media (hover: hover) {
+    .release:hover .logo {
+      rotate: 0deg;
+    }
+    .release:hover .date {
+      color: var(--fg);
+    }
+  }
 
   h2 {
     margin: 0;
@@ -248,6 +673,7 @@ const apps = [
   }
   .date {
     font-size: var(--text);
+    transition: color var(--fast);
   }
   .date::before {
     content: "· ";
@@ -258,23 +684,46 @@ const apps = [
   .lead,
   .changes {
     line-height: 1.6;
+    text-wrap: pretty; /* no one-word last lines */
   }
   .lead {
-    color: light-dark(#52525b, #d4d4d8);
+    color: light-dark(#434445, #d4d4d8);
   }
   .lead:empty {
     display: none; /* a release with no notes */
   }
   .changes {
     display: grid;
-    gap: 8px;
-    margin: 12px 0 0;
+    gap: 4px;
+    margin: 6px 0 0;
     padding: 0;
     list-style: none;
-    color: light-dark(#71717a, #a1a1aa);
+    color: light-dark(#666, #a1a1aa);
   }
   .rest .changes {
-    margin-top: 8px;
+    margin-top: 4px;
+  }
+  /* the fold clips, so widen it over the gutter to keep the dashes */
+  .rest {
+    margin: -6px 0 0 -20px; /* -6px takes back the release's gap, so the extra changes run straight on */
+  }
+  .rest > div {
+    padding-left: 20px;
+  }
+  /* the items come from scripts/work.ts, so :global. A short dash hangs in the gutter so the words line up with the lead */
+  .changes > :global(li) {
+    position: relative;
+  }
+  .changes > :global(li)::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: calc(0.8em - 0.75px);
+    width: 6px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+    opacity: 0.5;
   }
 
   .more,
@@ -282,9 +731,7 @@ const apps = [
     padding: 0;
     border: 0;
     background: none;
-    font: 500 11px / 1.5 var(--font);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 500 13px / 20px var(--font);
     color: var(--muted);
     cursor: pointer;
     transition:
@@ -292,11 +739,26 @@ const apps = [
       background var(--fast);
   }
   .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     margin-top: 6px;
+  }
+  .more svg {
+    transition: rotate var(--slow) var(--ease-out);
+  }
+  .more[aria-expanded="true"] svg {
+    rotate: 180deg;
   }
   .more:hover,
   .older:hover {
     color: var(--fg);
+  }
+  .more:focus-visible,
+  .older:focus-visible {
+    outline: var(--stroke) solid var(--fg);
+    outline-offset: 4px;
+    border-radius: 6px;
   }
 
   .veil {
@@ -325,8 +787,10 @@ const apps = [
     translate: -50% 0;
     padding: 6px 14px;
     border-radius: 999px;
-    letter-spacing: 0.1em;
     pointer-events: auto;
+  }
+  .older:focus-visible {
+    border-radius: 999px;
   }
   .older:hover {
     background: color-mix(in srgb, var(--fg) 5%, transparent);
@@ -336,35 +800,29 @@ const apps = [
   @media (min-width: 600px) {
     .timeline {
       --rail: 72px;
-      --text: 104px;
+      --indent: 104px;
     }
-    /* a faint year over the day, the day level with the node */
+    /* the day on the name's line, so they share a baseline; the year above it, only where it changes */
     .date {
       position: absolute;
       left: 0;
-      top: calc(var(--start) - 20px);
+      top: calc(var(--start) - 10px); /* 2px lower than centred, onto the name's baseline */
       width: calc(var(--rail) - 20px);
-      display: grid;
-      justify-items: end;
-      font-variant-numeric: tabular-nums; /* so the dates line up */
-      text-transform: uppercase;
+      text-align: right;
+      font-size: 13px;
+      line-height: 24px;
+      white-space: nowrap;
     }
     .date::before {
       content: none;
     }
     .year {
       display: block;
-      font-size: 9px;
-      line-height: 12px;
-      letter-spacing: 0.12em;
-      color: color-mix(in srgb, var(--muted) 60%, var(--bg));
-    }
-    .day {
-      font-size: 12px;
-      font-weight: 500;
-      line-height: 16px;
-      letter-spacing: 0.06em;
-      white-space: nowrap;
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      font-size: 11px;
+      line-height: 14px;
     }
   }
 
@@ -380,8 +838,13 @@ const apps = [
   }
   @media (prefers-reduced-motion: reduce) {
     .card,
-    .release {
+    .release,
+    .showcase,
+    .timeline {
       animation: none;
+    }
+    [data-leaving] {
+      translate: none;
     }
   }
 </style>

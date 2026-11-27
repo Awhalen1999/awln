@@ -1,9 +1,11 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #000);
-  --fg: light-dark(#000, #fff);
-  --muted: #a1a1aa;
+  /* light: a warm off-white, a near-black and his grey for labels, after mikes.cv. Dark is still pure black and white */
+  --bg: light-dark(#f9f5f5, #000);
+  --fg: light-dark(#131517, #fff);
+  --muted: light-dark(#969696, #a1a1aa);
   --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%);
+  --accent: light-dark(#3f52e4, #6b7bf0); /* his blue for now; lighter in dark so it holds up on black */
   --online: #34c759;
 
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
