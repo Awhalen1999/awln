@@ -1,4 +1,4 @@
-// The Work page's changelog: every release of the apps in the hand, newest first, read from the changelog worker
+// The Things page's changelog: every release of the apps in the sentence, newest first, read from the changelog worker
 // so it's current without a rebuild.
 
 import { eachPage, ms } from './site';
@@ -13,27 +13,28 @@ type Release = { app: string; version: string; date: string; notes: string };
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
 
+const THIS_YEAR = String(new Date().getFullYear());
+
 const listItem = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
 
 eachPage(() => {
-  const timeline = document.querySelector<HTMLElement>('.timeline');
-  const list = timeline?.querySelector<HTMLElement>('.releases');
-  const template = timeline?.querySelector('template')?.content.firstElementChild;
-  const veil = timeline?.querySelector<HTMLElement>('.veil');
+  const changelog = document.querySelector<HTMLElement>('.changelog');
+  const list = changelog?.querySelector<HTMLElement>('.releases');
+  const template = changelog?.querySelector('template')?.content.firstElementChild;
+  const veil = changelog?.querySelector<HTMLElement>('.veil');
   const older = veil?.querySelector('button');
-  if (!timeline || !list || !template || !veil || !older) return;
+  if (!changelog || !list || !template || !veil || !older) return;
 
-  // the hand's icons carry each app's id and name
-  const icons = new Map(
-    [...document.querySelectorAll<HTMLImageElement>('.hand img')].map((icon) => [icon.dataset.app, icon]),
+  // the sentence's names carry each app's id, icon and name
+  const names = new Map(
+    [...document.querySelectorAll<HTMLButtonElement>('.sentence [data-app]')].map((name) => [name.dataset.app, name]),
   );
-  const start = Number.parseFloat(getComputedStyle(timeline).getPropertyValue('--start'));
   let items: HTMLElement[] = [];
 
-  const release = ({ app, version, date, notes }: Release, i: number, all: Release[]) => {
+  const release = ({ app, version, date, notes }: Release, i: number) => {
     const item = template.cloneNode(true) as HTMLElement;
     const find = <T extends HTMLElement>(selector: string) => item.querySelector(selector) as T;
-    const icon = icons.get(app) as HTMLImageElement;
+    const name = names.get(app) as HTMLButtonElement;
     // the first line leads and the rest are the changes, bulleted or not, minus headings like "In this release:"
     const [lead = '', ...changes] = notes
       .split('\n')
@@ -42,14 +43,21 @@ eachPage(() => {
     const hidden = changes.length - SHOWN;
 
     item.inert = i >= FIRST;
-    item.style.setProperty('--i', String(icons.size + Math.min(i, FIRST)));
-    find<HTMLImageElement>('.logo').src = icon.src;
-    find('.name').textContent = icon.alt;
+    item.style.setProperty('--i', String(1 + Math.min(i, FIRST))); // after the sentence
+    // its icon opens the app, the same as its name in the sentence
+    const logo = find<HTMLButtonElement>('.logo');
+    (logo.firstElementChild as HTMLImageElement).src = (name.querySelector('img') as HTMLImageElement).src;
+    logo.ariaLabel = `Show ${name.textContent}`;
+    logo.addEventListener('click', () => name.click());
+    find('.name').textContent = name.textContent;
     find('.version').textContent = version;
     find<HTMLTimeElement>('.date').dateTime = date;
-    // the year only on the newest release and where it turns over
-    if (all[i - 1]?.date.slice(0, 4) !== date.slice(0, 4)) find('.year').textContent = date.slice(0, 4);
-    find('.day').textContent = format(date, { month: 'short', day: 'numeric' });
+    // the year only on releases from before this one
+    find('.date').textContent = format(date, {
+      month: 'short',
+      day: 'numeric',
+      year: date.startsWith(THIS_YEAR) ? undefined : 'numeric',
+    });
     find('.lead').textContent = lead;
 
     const shown = find('.changes');
@@ -74,9 +82,13 @@ eachPage(() => {
   };
 
   const render = (feed: Release[]) => {
-    const releases = feed.filter(({ app }) => icons.has(app));
+    const releases = feed.filter(({ app }) => names.has(app));
     items = releases.map(release);
     list.replaceChildren(...items);
+    // beside each name in the sentence, how many releases it has had
+    for (const count of document.querySelectorAll<HTMLElement>('.sentence [data-count]')) {
+      count.textContent = String(releases.filter(({ app }) => app === count.dataset.count).length || '');
+    }
 
     const behind = releases.length - FIRST;
     veil.inert = behind <= 0;
@@ -87,58 +99,35 @@ eachPage(() => {
     });
   };
 
-  // the line runs from the first dot to the last one showing, and darkens down to the middle of the window
-  let frame = 0;
-  const draw = () => {
-    frame = 0;
-    const middle = innerHeight / 2;
-    const box = list.getBoundingClientRect();
-    const last = items.findLast((item) => !item.inert);
-    const end = last ? box.bottom - last.getBoundingClientRect().top - start : 0;
-    const drawn = Math.min(1, Math.max(0, (middle - box.top - start) / Math.max(1, box.height - start - end)));
-    list.style.setProperty('--end', `${end}px`);
-    list.style.setProperty('--drawn', String(drawn));
-    for (const item of items) item.toggleAttribute('data-lit', item.getBoundingClientRect().top + start <= middle);
-  };
-  const queue = () => {
-    frame ||= requestAnimationFrame(draw);
-  };
-
   const controller = new AbortController();
   const { signal } = controller;
   fetch(FEED, { signal })
     .then((response) => response.json())
     .then(render)
-    .catch(() => {}); // the timeline stays empty if the feed is down
-  addEventListener('scroll', queue, { passive: true, signal });
-  addEventListener('resize', queue, { signal });
-  const resizes = new ResizeObserver(queue); // releases arriving, and folds opening
-  resizes.observe(list);
+    .catch(() => {}); // the changelog stays empty if the feed is down
 
-  return () => {
-    controller.abort();
-    resizes.disconnect();
-    cancelAnimationFrame(frame);
-  };
+  return () => controller.abort();
 });
 
-// Opening an app: clicking a card folds the hand into a row of dots and swaps the changelog for the showcase, the app's
+// Opening an app: clicking a name folds the sentence into a row of dots and swaps the changelog for the showcase, the app's
 // name and line over its device. One scroll, swipe or arrow key down moves it into place under the dots, and up moves
-// it back (the CSS). The open app's dot, the Work link or Escape goes back; another dot, a sideways swipe or the side
+// it back (the CSS). The open app's dot, the Things link or Escape goes back; another dot, a sideways swipe or the side
 // arrow keys move between apps.
 const SWIPE = 40; // px of scroll that counts as one move
 
 eachPage(() => {
-  const main = document.querySelector<HTMLElement>('main:has(> .hand)');
-  const hand = main?.querySelector<HTMLElement>('.hand');
-  const timeline = main?.querySelector<HTMLElement>('.timeline');
+  const main = document.querySelector<HTMLElement>('main:has(> .apps)');
+  const apps = main?.querySelector<HTMLElement>('.apps');
+  const changelog = main?.querySelector<HTMLElement>('.changelog');
   const showcase = main?.querySelector<HTMLElement>('.showcase');
   const back = main?.querySelector<HTMLButtonElement>('.back');
-  if (!main || !hand || !timeline || !showcase || !back) return;
+  const [words, row] = apps?.querySelectorAll<HTMLElement>(':scope > .fold') ?? [];
+  const sentence = apps?.querySelector<HTMLElement>('.sentence');
+  if (!main || !apps || !words || !row || !sentence || !changelog || !showcase || !back) return;
 
-  const cards = [...main.querySelectorAll<HTMLButtonElement>('.card')];
-  const icons = cards.map((card) => card.querySelector('img') as HTMLImageElement);
-  // each app's name and device, in the hand's order
+  const names = [...sentence.querySelectorAll<HTMLButtonElement>('.name')];
+  const dots = [...row.querySelectorAll<HTMLButtonElement>('.dot')];
+  // each app's name and device, in the sentence's order
   const slides = [showcase.querySelectorAll<HTMLElement>('.title'), showcase.querySelectorAll<HTMLElement>('.device')];
   const swap = ms('--base');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -149,12 +138,12 @@ eachPage(() => {
   let timer = 0; // the changelog and the showcase trading places
   let rewind = 0; // moving back from in place before folding the dots out
 
-  // how far down the page the hand starts, which is how far everything moves to be in place
-  const measure = () => main.style.setProperty('--travel', `${hand.offsetTop}px`);
+  // how far down the page the dots start, which is how far everything moves to be in place
+  const measure = () => main.style.setProperty('--travel', `${apps.offsetTop}px`);
   addEventListener('resize', measure, { signal });
   const settle = (to: boolean) => {
-    clearTimeout(rewind);
     if (open < 0 || to === placed) return;
+    clearTimeout(rewind); // moving back into place calls off a close on its way
     placed = to;
     measure();
     main.toggleAttribute('data-placed', placed);
@@ -172,21 +161,27 @@ eachPage(() => {
 
   const go = (next: number) => {
     clearTimeout(rewind);
-    if (next === open || next < -1 || next >= cards.length) return;
+    if (next === open || next < -1 || next >= names.length) return;
     const was = open;
     open = next;
 
     main.toggleAttribute('data-open', open >= 0);
-    cards.forEach((card, i) => {
-      card.toggleAttribute('aria-current', i === open);
-      card.ariaLabel = open < 0 ? null : i === open ? 'Back to all apps' : `Show ${icons[i]?.alt}`;
+    dots.forEach((dot, i) => {
+      dot.toggleAttribute('aria-current', i === open);
+      dot.ariaLabel = i === open ? 'Back to all apps' : `Show ${names[i]?.textContent}`;
     });
     place();
     if (was >= 0 && open >= 0) return; // moving between apps: the names and devices slide
 
-    // opening or closing: the changelog and the showcase trade places
-    const leaving = open < 0 ? showcase : timeline;
-    const entering = open < 0 ? timeline : showcase;
+    // opening or closing: the sentence folds into the dots or back out (focus goes with it), and the changelog and the
+    // showcase trade places
+    main.style.setProperty('--apps', `${sentence.offsetHeight}px`);
+    const focused = main.contains(document.activeElement);
+    words.inert = open >= 0;
+    row.inert = open < 0;
+    if (focused) (open >= 0 ? dots[open] : names[was])?.focus({ preventScroll: true });
+    const leaving = open < 0 ? showcase : changelog;
+    const entering = open < 0 ? changelog : showcase;
     clearTimeout(timer);
     entering.hidden = true;
     entering.removeAttribute('data-leaving');
@@ -196,7 +191,7 @@ eachPage(() => {
       leaving.hidden = true;
       leaving.removeAttribute('data-leaving');
       entering.hidden = false;
-      if (open < 0) timeline.dataset.back = '';
+      if (open < 0) changelog.dataset.back = '';
     }, swap);
   };
 
@@ -209,11 +204,14 @@ eachPage(() => {
     else go(-1);
   };
   const step = (by: number) => {
-    if (open >= 0) go(Math.min(cards.length - 1, Math.max(0, open + by)));
+    if (open >= 0) go(Math.min(names.length - 1, Math.max(0, open + by)));
   };
 
-  cards.forEach((card, i) => {
-    card.addEventListener('click', () => (open === i ? close() : go(i)), { signal });
+  names.forEach((name, i) => {
+    name.addEventListener('click', () => go(i), { signal });
+  });
+  dots.forEach((dot, i) => {
+    dot.addEventListener('click', () => (open === i ? close() : go(i)), { signal });
   });
   back.addEventListener('click', close, { signal });
   addEventListener(
@@ -229,30 +227,39 @@ eachPage(() => {
     { signal },
   );
 
-  // one scroll makes one move: sideways to the next app, down into place or up out of it. The rest of its momentum
-  // can't carry on into another
+  // one scroll makes one move: down into place, up out of it, sideways to the next app. Up and down only ever reach one
+  // of two places, so they answer at once, a turn mid-scroll included. Sideways, the rest of a swipe's momentum is held
+  // back so it can't carry on into another app, though a swipe the other way still goes through
   let dx = 0;
   let dy = 0;
   let last = 0;
-  let lockUntil = 0;
+  let held = 0; // the sideways direction being held back
+  let holdUntil = 0;
   addEventListener(
     'wheel',
-    (event) => {
+    ({ deltaX: x, deltaY: y, timeStamp: now }) => {
       if (open < 0) return;
-      const now = event.timeStamp;
       if (now - last > 200) dx = dy = 0;
       last = now;
-      if (now < lockUntil) {
-        lockUntil = now + 250;
+      if (Math.abs(y) >= Math.abs(x)) {
+        if (Math.sign(y) !== Math.sign(dy)) dy = 0;
+        dy += y;
+        if (Math.abs(dy) < SWIPE) return;
+        settle(dy > 0);
+        dy = 0;
         return;
       }
-      dx += event.deltaX;
-      dy += event.deltaY;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return;
-      lockUntil = now + 250;
-      if (Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx));
-      else settle(dy > 0);
-      dx = dy = 0;
+      if (Math.sign(x) === held && now < holdUntil) {
+        holdUntil = now + 250;
+        return;
+      }
+      if (Math.sign(x) !== Math.sign(dx)) dx = 0;
+      dx += x;
+      if (Math.abs(dx) < SWIPE) return;
+      step(Math.sign(dx));
+      held = Math.sign(dx);
+      holdUntil = now + 250;
+      dx = 0;
     },
     { passive: true, signal },
   );

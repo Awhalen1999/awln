@@ -18,10 +18,10 @@ const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the i
 
 const tabs = [
   { href: '/', label: 'Gist' },
-  { href: '/work', label: 'Work' },
+  { href: '/things', label: 'Things' },
   { href: '/connect', label: 'Connect' },
 ];
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/work/' → '/work'
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/things/' → '/things'
 
 // build time, in St. John's
 const updated = new Date();
@@ -98,7 +98,7 @@ const time = updated
       import '../scripts/preview';
       import '../scripts/signature';
       import '../scripts/theme';
-      import '../scripts/work';
+      import '../scripts/things';
       import '../scripts/zoom';
     </script>
   </body>

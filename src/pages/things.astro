@@ -1,72 +1,78 @@
 ---
 import Page from '../layouts/Page.astro';
 
-// The hand, left to right. Each id names the app's icon and its releases in the changelog feed;
-// x, y and r are where its card rests in the fan. Opened, an app shows its name, a line about it (from its own site)
-// and the device it runs on.
+// The apps, in the order the sentence names them. Each id names the app's icon and its releases in the changelog feed;
+// tilt is its icon's lean, and after is the sentence's words up to the next name. Opened, an app shows its name, a line
+// about it (from its own site) and the device it runs on.
 const apps = [
   {
     id: 'mergemole',
     name: 'MergeMole',
-    x: -118,
-    y: 10,
-    r: -13,
+    tilt: -6,
+    after: ', ',
     device: 'mac',
     line: 'Your pull requests, triaged in the menu bar by on-device AI.',
   },
   {
     id: 'pluck',
     name: 'Pluck',
-    x: -58,
-    y: -2,
-    r: -6,
+    tilt: 5,
+    after: ' and ',
     device: 'mac',
     line: 'A screenshot shelf that lives in your Mac’s notch.',
   },
   {
     id: 'koi',
     name: 'Koi',
-    x: 0,
-    y: -6,
-    r: 1.5,
+    tilt: -3,
+    after: ' for the Mac, and ',
     device: 'mac',
     line: 'The best parts of every browser, with the bad parts fixed.',
   },
   {
     id: 'kaboodle',
     name: 'Kaboodle',
-    x: 58,
-    y: 0,
-    r: 7,
+    tilt: 6,
+    after: ' and ',
     device: 'phone',
     line: 'Personalized packing lists for every trip.',
   },
   {
     id: 'chinese-grandpa',
     name: 'Chinese Grandpa',
-    x: 120,
-    y: 12,
-    r: 14,
+    tilt: -5,
+    after: ' for iPhone.',
     device: 'phone',
     line: 'Daily exercise routines, the Chinese grandpa way.',
   },
 ];
 ---
 
-<Page title="Work · Alex Whalen">
+<Page title="Things · Alex Whalen">
   <main>
-    <div class="hand">
-      {
-        apps.map(({ id, name, x, y, r }, i) => (
-          <button class="card" type="button" style={`--x: ${x}px; --y: ${y}px; --r: ${r}deg; --i: ${i}`}>
-            <img src={`/images/icons/${id}.webp`} alt={name} data-app={id} width="84" height="84" />
-          </button>
-        ))
-      }
+    <!-- the apps as a sentence, each name opening its app (scripts/things.ts), with how many releases it has had; open, it
+         folds into a row of dots -->
+    <div class="apps">
+      <div class="fold">
+        <div>
+          <p class="sentence">
+            I make {
+              apps.map(({ id, name, tilt, after }) => (
+                <><button class="name" type="button" data-app={id} style={`--tilt: ${tilt}deg`}><img src={`/images/icons/${id}.webp`} alt="" width="24" height="24" />{name}</button><sup data-count={id}></sup>{after}</>
+              ))
+            }
+          </p>
+        </div>
+      </div>
+      <div class="fold" inert>
+        <div>
+          <div class="dots">{apps.map(({ name }) => <button class="dot" type="button" aria-label={`Show ${name}`}></button>)}</div>
+        </div>
+      </div>
     </div>
 
-    <!-- scripts/work.ts fills it from the changelog worker -->
-    <section class="timeline" aria-label="Changelog">
+    <!-- scripts/things.ts fills it from the changelog worker -->
+    <section class="changelog" aria-label="Changelog">
       <ol class="releases"></ol>
       <!-- the releases past the first few wait under a blur, sharpest at the top -->
       <div class="veil" inert>
@@ -81,8 +87,8 @@ const apps = [
         <li class="fold">
           <div>
             <article class="release">
-              <img class="logo" alt="" width="28" height="28" />
-              <h2><span class="name"></span> <span class="version"></span> <time class="date"><span class="year"></span><span class="day"></span></time></h2>
+              <button class="logo" type="button"><img alt="" width="28" height="28" /></button>
+              <h2><span class="name"></span> <span class="version"></span> <time class="date"></time></h2>
               <p class="lead"></p>
               <ul class="changes"></ul>
               <div class="fold rest" inert><div><ul class="changes"></ul></div></div>
@@ -96,7 +102,7 @@ const apps = [
       </template>
     </section>
 
-    <!-- an app, open (scripts/work.ts): its name and a line about it over the device it runs on. The screens are
+    <!-- an app, open (scripts/things.ts): its name and a line about it over the device it runs on. The screens are
          placeholders until there are recordings: swap a <video class="screen"> in for a striped one -->
     <section class="showcase" aria-label="Apps" hidden>
       <div class="titles">
@@ -135,7 +141,7 @@ const apps = [
     <!-- the way back, while an app is open -->
     <button class="back" type="button">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 2 5.5l3 3"></path><path d="M2.5 5.5h6a3.5 3.5 0 0 1 0 7H7"></path></svg>
-      Work
+      Things
     </button>
   </main>
 </Page>
@@ -143,8 +149,7 @@ const apps = [
 <style>
   /* flex rather than grid, so the dots and the device can stick (a grid item can't leave its cell) */
   main {
-    --hand: 176px; /* the hand's height */
-    --dots: 48px; /* and the row of dots it folds into */
+    --dots: 48px; /* the row of dots the sentence folds into (--apps, the sentence's height, is set by scripts/things.ts) */
     display: flex;
     flex-direction: column;
     gap: 40px;
@@ -159,117 +164,114 @@ const apps = [
     --move: 0.8s;
   }
 
-  .card,
+  .sentence,
   .release {
     animation:
       fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
       rise 1.4s var(--rise) backwards;
+  }
+  .release {
     animation-delay: calc(var(--i) * 60ms);
   }
 
-  /* the hand: hovering a card lifts it and squares it up, and its neighbours shift aside */
-  .hand {
+  .apps {
     display: grid;
-    place-items: center;
-    height: var(--hand);
-    transition:
-      height var(--slow) var(--ease-out),
-      transform var(--move) var(--rise);
+    transition: transform var(--move) var(--rise);
   }
-  .card {
-    --push: 0px;
-    position: relative;
-    grid-area: 1 / 1;
-    width: 84px;
-    height: 84px;
+  /* each name in ink after a small tilted icon, which squares up when you point at it; the rest of the words grey */
+  .sentence {
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  .name {
     padding: 0;
     border: 0;
-    border-radius: 24px;
-    background: transparent;
+    background: none;
+    font: inherit;
+    color: var(--fg);
     cursor: pointer;
-    transform: translate(calc(var(--x) + var(--push)), var(--y)) rotate(var(--r));
-    transition:
-      transform var(--slow) var(--ease-out),
-      width var(--slow) var(--ease-out),
-      height var(--slow) var(--ease-out),
-      border-radius var(--slow) var(--ease-out),
-      background var(--fast);
   }
-  .card img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 20px;
+  .name img {
+    display: inline-block;
+    margin-right: 6px;
+    border-radius: 6px;
+    vertical-align: -3px;
     box-shadow:
       0 0 0 1px var(--hairline),
-      0 1px 3px rgb(0 0 0 / 0.08),
-      0 12px 22px -12px rgb(0 0 0 / 0.4);
+      0 4px 8px -4px rgb(0 0 0 / 0.35);
+    rotate: var(--tilt);
     transition:
-      box-shadow var(--slow) var(--ease-out),
-      opacity var(--fast);
+      rotate var(--slow) var(--ease-out),
+      scale var(--slow) var(--ease-out);
   }
-  .card:focus-visible {
+  .name:focus-visible {
     outline: var(--stroke) solid var(--fg);
     outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .name:focus-visible img {
+    rotate: 0deg;
+    scale: 1.12;
   }
   @media (hover: hover) {
-    .card:is(:hover, :focus-visible) {
-      z-index: 1;
-      transform: translate(var(--x), calc(var(--y) - 14px)) rotate(calc(var(--r) / 4)) scale(1.12);
+    .name:hover img {
+      rotate: 0deg;
+      scale: 1.12;
     }
-    .card:is(:hover, :focus-visible) img {
-      box-shadow:
-        0 0 0 1px var(--hairline),
-        0 2px 4px rgb(0 0 0 / 0.08),
-        0 26px 34px -16px rgb(0 0 0 / 0.5);
-    }
-    /* 10px for the cards beside it, half that one further out */
-    .card:is(:hover, :focus-visible) ~ .card {
-      --push: 5px;
-    }
-    .card:is(:hover, :focus-visible) + .card {
-      --push: 10px;
-    }
-    .card:has(~ .card:is(:hover, :focus-visible)) {
-      --push: -5px;
-    }
-    .card:has(+ .card:is(:hover, :focus-visible)) {
-      --push: -10px;
-    }
+  }
+  sup {
+    margin-left: 2px;
+    font-size: 12px;
+    line-height: 0;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* an app open (scripts/work.ts): the hand folds into a row of dots, the open app's larger and solid. Its dot takes you
-     back; the others move to their app */
-  main[data-open] .hand {
+  /* an app open: the sentence folds into a row of dots, the open app's larger and solid. Its dot takes you back; the
+     others move to their app */
+  .dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
     height: var(--dots);
   }
-  main[data-open] .card {
+  .dot {
+    position: relative;
     width: 6px;
     height: 6px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
     background: var(--muted);
-    transform: translate(calc((var(--i) - 2) * 18px), 0);
+    cursor: pointer;
+    transition:
+      width var(--slow) var(--ease-out),
+      height var(--slow) var(--ease-out),
+      background var(--fast);
   }
-  main[data-open] .card img {
-    opacity: 0;
-  }
-  main[data-open] .card[aria-current] {
-    width: 10px;
-    height: 10px;
-    background: var(--fg);
-  }
-  main[data-open] .card::before {
+  .dot::before {
     content: "";
     position: absolute;
     inset: -8px; /* a target bigger than the dot */
   }
+  .dot[aria-current] {
+    width: 10px;
+    height: 10px;
+    background: var(--fg);
+  }
+  .dot:focus-visible {
+    outline: var(--stroke) solid var(--fg);
+    outline-offset: 4px;
+  }
   @media (hover: hover) {
-    main[data-open] .card:hover {
+    .dot:hover {
       background: var(--fg);
     }
   }
   /* while an app is open the page holds still, with two places to be: the top, and the app in place (below), which one
-     scroll, swipe or arrow key moves between (scripts/work.ts). Sideways swipes move between apps rather than going back
+     scroll, swipe or arrow key moves between (scripts/things.ts). Sideways swipes move between apps rather than going back
      a page, and the footer steps out */
   :global(html:has(main[data-open])) {
     overflow: hidden;
@@ -279,9 +281,9 @@ const apps = [
     display: none;
   }
 
-  /* the changelog and the showcase trade places. The one leaving fades where it is: the hand folding or unfolding above
+  /* the changelog and the showcase trade places. The one leaving fades where it is: the sentence folding or unfolding above
      would shift it, so it moves the other way by as much, on the same curve. The one arriving comes in with the rise */
-  .timeline,
+  .changelog,
   .showcase {
     transition:
       opacity var(--base),
@@ -291,19 +293,19 @@ const apps = [
   [data-leaving] {
     opacity: 0;
   }
-  .timeline[data-leaving] {
-    translate: 0 calc(var(--hand) - var(--dots));
+  .changelog[data-leaving] {
+    translate: 0 calc(var(--apps) - var(--dots));
   }
   .showcase[data-leaving] {
-    translate: 0 calc(var(--dots) - var(--hand));
+    translate: 0 calc(var(--dots) - var(--apps));
   }
   /* back from an app, the changelog comes in whole, as the showcase does, rather than release by release */
-  .timeline[data-back] {
+  .changelog[data-back] {
     animation:
       fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
       rise 1.4s var(--rise) backwards;
   }
-  .timeline[data-back] .release {
+  .changelog[data-back] .release {
     animation: none;
   }
   .showcase {
@@ -319,7 +321,7 @@ const apps = [
   }
 
   /* every app's name and device, stacked: the open app's showing, the others waiting either side, so moving between
-     apps slides one out and the next in (scripts/work.ts sets data-pos) */
+     apps slides one out and the next in (scripts/things.ts sets data-pos) */
   .titles,
   .stage {
     display: grid;
@@ -425,9 +427,9 @@ const apps = [
 
   /* the app in place: it rises to 88px down, its name just under the dots, which go up level with the way back, and the
      device comes forward. The header and nav fall back behind it, shrinking toward the gap between them as they fade, so
-     the page seems to move away rather than scroll. All on the rise, both ways (--travel is how far down the hand starts,
-     scripts/work.ts) */
-  main[data-placed] .hand {
+     the page seems to move away rather than scroll. All on the rise, both ways (--travel is how far down the dots start,
+     scripts/things.ts) */
+  main[data-placed] .apps {
     transform: translateY(calc(24px - var(--travel)));
   }
   main[data-placed] .showcase {
@@ -561,73 +563,33 @@ const apps = [
     opacity: 0;
   }
 
-  /* the changelog: a line on the left, darker down to the middle of the window (scripts/work.ts) */
-  .timeline {
-    --rail: 8px; /* where the rail runs */
-    --indent: 36px; /* where each release's words start */
-    --start: 52px; /* each node, level with its release's name */
-    --line: 2px; /* the line's thickness */
+  /* the changelog: newest first, each release's date on the right of its name (scripts/things.ts) */
+  .changelog {
     position: relative;
   }
-  .timeline:has(.veil:not([inert])) {
+  .changelog:has(.veil:not([inert])) {
     padding-bottom: var(--group); /* room for the button */
   }
   .releases {
-    position: relative;
-    isolation: isolate; /* so the rail can sit under the nodes */
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .releases::before,
-  .releases::after {
-    content: "";
-    position: absolute;
-    left: var(--rail);
-    top: var(--start);
-    z-index: -1;
-    width: var(--line);
-    translate: -50% 0;
-  }
-  /* dotted, a dot as tall as the line is wide; it stops at the last dot (scripts/work.ts sets --end) */
-  .releases::before {
-    bottom: var(--end, 0px);
-    background: repeating-linear-gradient(var(--muted) 0 var(--line), transparent var(--line) calc(var(--line) * 3.5));
-  }
-  /* the stretch already scrolled past */
-  .releases::after {
-    height: calc((100% - var(--start) - var(--end, 0px)) * var(--drawn, 0));
-    background: var(--accent);
-  }
-
   .release {
-    position: relative;
     display: grid;
     justify-items: start;
     gap: 6px;
-    padding: 0 0 72px var(--indent);
-  }
-  /* its node, a dot on the line */
-  .release::before {
-    content: "";
-    position: absolute;
-    left: var(--rail);
-    top: var(--start);
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
-    translate: -50% -50%;
-    transition: background var(--fast);
-  }
-  [data-lit] .release::before {
-    background: var(--accent);
+    padding-bottom: var(--group);
   }
 
-  /* each one tilted a little differently */
+  /* each one tilted a little differently. It opens its app, as its name in the sentence does */
   .logo {
     margin-bottom: 6px; /* plus the release's gap */
+    padding: 0;
+    border: 0;
     border-radius: 8px;
+    background: none;
+    cursor: pointer;
     box-shadow:
       0 0 0 1px var(--hairline),
       0 6px 10px -6px rgb(0 0 0 / 0.35);
@@ -643,10 +605,18 @@ const apps = [
   .releases > :nth-child(3n) {
     --tilt: -3deg;
   }
-  .logo:hover {
+  .logo img {
+    display: block;
+    border-radius: inherit;
+  }
+  .logo:is(:hover, :focus-visible) {
     rotate: 0deg;
     scale: 1.12;
     translate: 0 -2px;
+  }
+  .logo:focus-visible {
+    outline: var(--stroke) solid var(--fg);
+    outline-offset: 4px;
   }
   /* pointing anywhere at a release squares its icon up and brings its date forward */
   @media (hover: hover) {
@@ -659,6 +629,10 @@ const apps = [
   }
 
   h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    justify-self: stretch;
     margin: 0;
     font: inherit;
     font-size: 17px;
@@ -671,14 +645,10 @@ const apps = [
     color: var(--muted);
   }
   .date {
-    font-size: var(--text);
+    margin-left: auto;
+    font-size: 13px;
+    white-space: nowrap;
     transition: color var(--fast);
-  }
-  .date::before {
-    content: "· ";
-  }
-  .year {
-    display: none;
   }
   .lead,
   .changes {
@@ -695,21 +665,17 @@ const apps = [
     display: grid;
     gap: 4px;
     margin: 6px 0 0;
-    padding: 0;
+    padding: 0 0 0 16px;
     list-style: none;
     color: light-dark(#666, #a1a1aa);
   }
   .rest .changes {
     margin-top: 4px;
   }
-  /* the fold clips, so widen it over the gutter to keep the dashes */
   .rest {
-    margin: -6px 0 0 -20px; /* -6px takes back the release's gap, so the extra changes run straight on */
+    margin-top: -6px; /* takes back the release's gap, so the extra changes run straight on */
   }
-  .rest > div {
-    padding-left: 20px;
-  }
-  /* the items come from scripts/work.ts, so :global. A short dash hangs in the gutter so the words line up with the lead */
+  /* the items come from scripts/things.ts, so :global. Each has a short dash, in the list's indent */
   .changes > :global(li) {
     position: relative;
   }
@@ -795,36 +761,6 @@ const apps = [
     background: color-mix(in srgb, var(--fg) 5%, transparent);
   }
 
-  /* wide enough for a column of dates left of the rail */
-  @media (min-width: 600px) {
-    .timeline {
-      --rail: 72px;
-      --indent: 104px;
-    }
-    /* the day on the name's line, so they share a baseline; the year above it, only where it changes */
-    .date {
-      position: absolute;
-      left: 0;
-      top: calc(var(--start) - 10px); /* 2px lower than centred, onto the name's baseline */
-      width: calc(var(--rail) - 20px);
-      text-align: right;
-      font-size: 13px;
-      line-height: 24px;
-      white-space: nowrap;
-    }
-    .date::before {
-      content: none;
-    }
-    .year {
-      display: block;
-      position: absolute;
-      right: 0;
-      bottom: 100%;
-      font-size: 11px;
-      line-height: 14px;
-    }
-  }
-
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -836,16 +772,16 @@ const apps = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .card,
+    .sentence,
     .release,
     .showcase,
-    .timeline {
+    .changelog {
       animation: none;
     }
     [data-leaving] {
       translate: none;
     }
-    .hand,
+    .apps,
     .showcase,
     .title,
     .device {
