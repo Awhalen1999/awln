@@ -1,47 +1,36 @@
 ---
 import Page from '../layouts/Page.astro';
 
-// The apps, in the order the sentence names them. Each id names the app's icon and its releases in the changelog feed;
-// tilt is its icon's lean, and after is the sentence's words up to the next name. Opened, an app shows its name, a line
-// about it (from its own site) and the device it runs on.
+// The apps, in the order the dots and the showcase run. Each id names the app's icon and its releases in the changelog
+// feed. Opened, an app shows its name, a line about it (from its own site) and the device it runs on.
 const apps = [
   {
     id: 'mergemole',
     name: 'MergeMole',
-    tilt: -6,
-    after: ', ',
     device: 'mac',
     line: 'Your pull requests, triaged in the menu bar by on-device AI.',
   },
   {
     id: 'pluck',
     name: 'Pluck',
-    tilt: 5,
-    after: ' and ',
     device: 'mac',
     line: 'A screenshot shelf that lives in your Mac’s notch.',
   },
   {
     id: 'koi',
     name: 'Koi',
-    tilt: -3,
-    after: ' for the Mac, and ',
     device: 'mac',
     line: 'The best parts of every browser, with the bad parts fixed.',
   },
   {
     id: 'kaboodle',
     name: 'Kaboodle',
-    tilt: 6,
-    after: ' and ',
     device: 'phone',
     line: 'Personalized packing lists for every trip.',
   },
   {
     id: 'chinese-grandpa',
     name: 'Chinese Grandpa',
-    tilt: -5,
-    after: ' for iPhone.',
     device: 'phone',
     line: 'Daily exercise routines, the Chinese grandpa way.',
   },
@@ -50,18 +39,16 @@ const apps = [
 
 <Page title="Things · Alex Whalen">
   <main>
-    <!-- the apps as a sentence, each name opening its app (scripts/things.ts), with how many releases it has had; open, it
-         folds into a row of dots -->
+    <!-- a switch between the changelog and the apps (scripts/things.ts); an app open, a row of dots unfolds under it -->
     <div class="apps">
-      <div class="fold">
-        <div>
-          <p class="sentence">
-            I make {
-              apps.map(({ id, name, tilt, after }) => (
-                <><button class="name" type="button" data-app={id} style={`--tilt: ${tilt}deg`}><img src={`/images/icons/${id}.webp`} alt="" width="24" height="24" />{name}</button><sup data-count={id}></sup>{after}</>
-              ))
-            }
-          </p>
+      <div class="bar">
+        <div class="views">
+          <button class="view" type="button" aria-label="Changelog" aria-pressed="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h7.5M6 8h7.5M6 12h7.5"></path><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01"></path></svg>
+          </button>
+          <button class="view" type="button" aria-label="Apps" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10" height="7" rx="1.2"></rect><path d="M1.5 12.5h13"></path></svg>
+          </button>
         </div>
       </div>
       <div class="fold" inert>
@@ -149,7 +136,8 @@ const apps = [
 <style>
   /* flex rather than grid, so the dots and the device can stick (a grid item can't leave its cell) */
   main {
-    --dots: 48px; /* the row of dots the sentence folds into (--apps, the sentence's height, is set by scripts/things.ts) */
+    --bar: 32px; /* the switch's row */
+    --dots: 48px; /* the row of dots that unfolds under it */
     display: flex;
     flex-direction: column;
     gap: 40px;
@@ -164,7 +152,7 @@ const apps = [
     --move: 0.8s;
   }
 
-  .sentence,
+  .bar,
   .release {
     animation:
       fade-in 0.3s cubic-bezier(0.25, 0.1, 0.35, 1) backwards,
@@ -178,57 +166,48 @@ const apps = [
     display: grid;
     transition: transform var(--move) var(--rise);
   }
-  /* each name in ink after a small tilted icon, which squares up when you point at it; the rest of the words grey */
-  .sentence {
-    font-size: var(--text-lg);
-    line-height: 1.6;
-    color: var(--muted);
-    text-wrap: pretty;
+  /* the switch, on the right */
+  .bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: var(--bar);
   }
-  .name {
+  .views {
+    display: flex;
+    gap: 2px;
+  }
+  .view {
+    display: grid;
+    place-items: center;
+    width: var(--bar);
+    height: var(--bar);
     padding: 0;
     border: 0;
+    border-radius: 8px;
     background: none;
-    font: inherit;
-    color: var(--fg);
+    color: var(--muted);
     cursor: pointer;
-  }
-  .name img {
-    display: inline-block;
-    margin-right: 6px;
-    border-radius: 6px;
-    vertical-align: -3px;
-    box-shadow:
-      0 0 0 1px var(--hairline),
-      0 4px 8px -4px rgb(0 0 0 / 0.35);
-    rotate: var(--tilt);
     transition:
-      rotate var(--slow) var(--ease-out),
-      scale var(--slow) var(--ease-out);
+      color var(--fast),
+      background var(--fast);
   }
-  .name:focus-visible {
+  .view[aria-pressed="true"] {
+    color: var(--fg);
+    cursor: default;
+  }
+  .view:focus-visible {
     outline: var(--stroke) solid var(--fg);
-    outline-offset: 4px;
-    border-radius: 6px;
-  }
-  .name:focus-visible img {
-    rotate: 0deg;
-    scale: 1.12;
+    outline-offset: 2px;
   }
   @media (hover: hover) {
-    .name:hover img {
-      rotate: 0deg;
-      scale: 1.12;
+    .view[aria-pressed="false"]:hover {
+      color: var(--fg);
+      background: color-mix(in srgb, var(--fg) 5%, transparent);
     }
   }
-  sup {
-    margin-left: 2px;
-    font-size: 12px;
-    line-height: 0;
-    font-variant-numeric: tabular-nums;
-  }
 
-  /* an app open: the sentence folds into a row of dots, the open app's larger and solid. Its dot takes you back; the
+  /* an app open: a row of dots unfolds under the switch, the open app's larger and solid. Its dot takes you back; the
      others move to their app */
   .dots {
     display: flex;
@@ -281,7 +260,7 @@ const apps = [
     display: none;
   }
 
-  /* the changelog and the showcase trade places. The one leaving fades where it is: the sentence folding or unfolding above
+  /* the changelog and the showcase trade places. The one leaving fades where it is: the dots unfolding or folding above
      would shift it, so it moves the other way by as much, on the same curve. The one arriving comes in with the rise */
   .changelog,
   .showcase {
@@ -294,10 +273,10 @@ const apps = [
     opacity: 0;
   }
   .changelog[data-leaving] {
-    translate: 0 calc(var(--apps) - var(--dots));
+    translate: 0 calc(-1 * var(--dots));
   }
   .showcase[data-leaving] {
-    translate: 0 calc(var(--dots) - var(--apps));
+    translate: 0 var(--dots);
   }
   /* back from an app, the changelog comes in whole, as the showcase does, rather than release by release */
   .changelog[data-back] {
@@ -426,14 +405,25 @@ const apps = [
   }
 
   /* the app in place: it rises to 88px down, its name just under the dots, which go up level with the way back, and the
-     device comes forward. The header and nav fall back behind it, shrinking toward the gap between them as they fade, so
-     the page seems to move away rather than scroll. All on the rise, both ways (--travel is how far down the dots start,
-     scripts/things.ts) */
+     device comes forward. The header, nav and switch fall back behind it, the header and nav shrinking toward the gap
+     between them as they fade, so the page seems to move away rather than scroll. All on the rise, both ways (--travel is
+     how far down the switch starts, scripts/things.ts) */
   main[data-placed] .apps {
-    transform: translateY(calc(24px - var(--travel)));
+    transform: translateY(calc(24px - var(--bar) - var(--travel)));
   }
   main[data-placed] .showcase {
-    transform: translateY(calc(-1 * var(--travel)));
+    transform: translateY(calc(-1 * var(--bar) - var(--travel)));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .bar {
+      transition: var(--move) var(--rise);
+      transition-property: opacity, filter, visibility;
+    }
+  }
+  main[data-placed] .bar {
+    opacity: 0;
+    filter: blur(8px);
+    visibility: hidden;
   }
   main[data-placed] .device {
     scale: 1;
@@ -582,7 +572,7 @@ const apps = [
     padding-bottom: var(--group);
   }
 
-  /* each one tilted a little differently. It opens its app, as its name in the sentence does */
+  /* each one tilted a little differently. It opens its app (scripts/things.ts) */
   .logo {
     margin-bottom: 6px; /* plus the release's gap */
     padding: 0;
@@ -772,7 +762,7 @@ const apps = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .sentence,
+    .bar,
     .release,
     .showcase,
     .changelog {

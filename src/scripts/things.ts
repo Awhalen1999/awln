@@ -1,4 +1,4 @@
-// The Things page's changelog: every release of the apps in the sentence, newest first, read from the changelog worker
+// The Things page's changelog: every release of the apps, newest first, read from the changelog worker
 // so it's current without a rebuild.
 
 import { eachPage, ms } from './site';
@@ -25,16 +25,20 @@ eachPage(() => {
   const older = veil?.querySelector('button');
   if (!changelog || !list || !template || !veil || !older) return;
 
-  // the sentence's names carry each app's id, icon and name
+  // the showcase's titles carry each app's id, icon and name
   const names = new Map(
-    [...document.querySelectorAll<HTMLButtonElement>('.sentence [data-app]')].map((name) => [name.dataset.app, name]),
+    [...document.querySelectorAll<HTMLElement>('.showcase .title[data-app]')].map((title) => [
+      title.dataset.app,
+      title.querySelector('h2') as HTMLElement,
+    ]),
   );
   let items: HTMLElement[] = [];
 
   const release = ({ app, version, date, notes }: Release, i: number) => {
     const item = template.cloneNode(true) as HTMLElement;
     const find = <T extends HTMLElement>(selector: string) => item.querySelector(selector) as T;
-    const name = names.get(app) as HTMLButtonElement;
+    const name = names.get(app) as HTMLElement;
+    const title = name.textContent?.trim() ?? '';
     // the first line leads and the rest are the changes, bulleted or not, minus headings like "In this release:"
     const [lead = '', ...changes] = notes
       .split('\n')
@@ -43,13 +47,13 @@ eachPage(() => {
     const hidden = changes.length - SHOWN;
 
     item.inert = i >= FIRST;
-    item.style.setProperty('--i', String(1 + Math.min(i, FIRST))); // after the sentence
-    // its icon opens the app, the same as its name in the sentence
+    item.style.setProperty('--i', String(1 + Math.min(i, FIRST))); // after the switch
+    // its icon opens the app (below)
     const logo = find<HTMLButtonElement>('.logo');
     (logo.firstElementChild as HTMLImageElement).src = (name.querySelector('img') as HTMLImageElement).src;
-    logo.ariaLabel = `Show ${name.textContent}`;
-    logo.addEventListener('click', () => name.click());
-    find('.name').textContent = name.textContent;
+    logo.ariaLabel = `Show ${title}`;
+    logo.dataset.app = app;
+    find('.name').textContent = title;
     find('.version').textContent = version;
     find<HTMLTimeElement>('.date').dateTime = date;
     // the year only on releases from before this one
@@ -85,10 +89,6 @@ eachPage(() => {
     const releases = feed.filter(({ app }) => names.has(app));
     items = releases.map(release);
     list.replaceChildren(...items);
-    // beside each name in the sentence, how many releases it has had
-    for (const count of document.querySelectorAll<HTMLElement>('.sentence [data-count]')) {
-      count.textContent = String(releases.filter(({ app }) => app === count.dataset.count).length || '');
-    }
 
     const behind = releases.length - FIRST;
     veil.inert = behind <= 0;
@@ -109,10 +109,10 @@ eachPage(() => {
   return () => controller.abort();
 });
 
-// Opening an app: clicking a name folds the sentence into a row of dots and swaps the changelog for the showcase, the app's
-// name and line over its device. One scroll, swipe or arrow key down moves it into place under the dots, and up moves
-// it back (the CSS). The open app's dot, the Things link or Escape goes back; another dot, a sideways swipe or the side
-// arrow keys move between apps.
+// Opening an app: the switch's laptop or a release's icon unfolds a row of dots under the switch and
+// swaps the changelog for the showcase, the app's name and line over its device. One scroll, swipe or arrow key down
+// moves it into place under the dots, and up moves it back (the CSS). The switch's list, the open app's dot, the Things
+// link or Escape goes back; another dot, a sideways swipe or the side arrow keys move between apps.
 const SWIPE = 40; // px of scroll that counts as one move
 
 eachPage(() => {
@@ -121,13 +121,15 @@ eachPage(() => {
   const changelog = main?.querySelector<HTMLElement>('.changelog');
   const showcase = main?.querySelector<HTMLElement>('.showcase');
   const back = main?.querySelector<HTMLButtonElement>('.back');
-  const [words, row] = apps?.querySelectorAll<HTMLElement>(':scope > .fold') ?? [];
-  const sentence = apps?.querySelector<HTMLElement>('.sentence');
-  if (!main || !apps || !words || !row || !sentence || !changelog || !showcase || !back) return;
+  const row = apps?.querySelector<HTMLElement>(':scope > .fold');
+  const [toList, toApps] = apps?.querySelectorAll<HTMLButtonElement>('.view') ?? [];
+  if (!main || !apps || !row || !toList || !toApps || !changelog || !showcase || !back) return;
 
-  const names = [...sentence.querySelectorAll<HTMLButtonElement>('.name')];
+  const titles = [...showcase.querySelectorAll<HTMLElement>('.title')];
+  const ids = titles.map((title) => title.dataset.app);
+  const names = titles.map((title) => title.querySelector('h2')?.textContent?.trim());
   const dots = [...row.querySelectorAll<HTMLButtonElement>('.dot')];
-  // each app's name and device, in the sentence's order
+  // each app's name and device, in order
   const slides = [showcase.querySelectorAll<HTMLElement>('.title'), showcase.querySelectorAll<HTMLElement>('.device')];
   const swap = ms('--base');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -138,7 +140,7 @@ eachPage(() => {
   let timer = 0; // the changelog and the showcase trading places
   let rewind = 0; // moving back from in place before folding the dots out
 
-  // how far down the page the dots start, which is how far everything moves to be in place
+  // how far down the page the switch starts, which is how far everything moves to be in place
   const measure = () => main.style.setProperty('--travel', `${apps.offsetTop}px`);
   addEventListener('resize', measure, { signal });
   const settle = (to: boolean) => {
@@ -166,22 +168,22 @@ eachPage(() => {
     open = next;
 
     main.toggleAttribute('data-open', open >= 0);
+    toList.ariaPressed = String(open < 0);
+    toApps.ariaPressed = String(open >= 0);
     dots.forEach((dot, i) => {
       dot.toggleAttribute('aria-current', i === open);
-      dot.ariaLabel = i === open ? 'Back to all apps' : `Show ${names[i]?.textContent}`;
+      dot.ariaLabel = i === open ? 'Back to all apps' : `Show ${names[i]}`;
     });
     place();
     if (was >= 0 && open >= 0) return; // moving between apps: the names and devices slide
 
-    // opening or closing: the sentence folds into the dots or back out (focus goes with it), and the changelog and the
-    // showcase trade places
-    main.style.setProperty('--apps', `${sentence.offsetHeight}px`);
-    const focused = main.contains(document.activeElement);
-    words.inert = open >= 0;
-    row.inert = open < 0;
-    if (focused) (open >= 0 ? dots[open] : names[was])?.focus({ preventScroll: true });
+    // opening or closing: the dots unfold or fold away, and the changelog and the showcase trade places. Focus on its way
+    // out with them moves to the open app's dot, or back to the switch's list
     const leaving = open < 0 ? showcase : changelog;
     const entering = open < 0 ? changelog : showcase;
+    const lost = leaving.contains(document.activeElement) || row.contains(document.activeElement);
+    row.inert = open < 0;
+    if (lost) (open >= 0 ? dots[open] : toList)?.focus({ preventScroll: true });
     clearTimeout(timer);
     entering.hidden = true;
     entering.removeAttribute('data-leaving');
@@ -207,9 +209,23 @@ eachPage(() => {
     if (open >= 0) go(Math.min(names.length - 1, Math.max(0, open + by)));
   };
 
-  names.forEach((name, i) => {
-    name.addEventListener('click', () => go(i), { signal });
-  });
+  toList.addEventListener('click', close, { signal });
+  toApps.addEventListener(
+    'click',
+    () => {
+      if (open < 0) go(0);
+    },
+    { signal },
+  );
+  // the releases arrive after this runs, so their icons are heard from the changelog
+  changelog.addEventListener(
+    'click',
+    (event) => {
+      const logo = (event.target as Element).closest<HTMLElement>('.logo');
+      if (logo) go(ids.indexOf(logo.dataset.app));
+    },
+    { signal },
+  );
   dots.forEach((dot, i) => {
     dot.addEventListener('click', () => (open === i ? close() : go(i)), { signal });
   });
