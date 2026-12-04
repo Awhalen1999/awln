@@ -3,37 +3,17 @@ import Page from '../layouts/Page.astro';
 
 const email = 'awhalendev@gmail.com';
 const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
-// placeholders until the real ones are in
-const friends = [
-  { name: '[Name 1]', url: 'https://example.com' },
-  { name: '[Name 2]', url: 'https://example.com' },
-  { name: '[Name 3]', url: 'https://example.com' },
-];
 ---
 
 <Page title="Connect · Alex Whalen">
   <main>
     <p class="lead">
-      The best way to reach me is email, at <a href={`mailto:${email}`}>{email}</a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
-    </p>
-    <!-- a quiet note low on the page, just above the footer -->
-    <p class="note">
-      P.S. Check out some of my friends too, they make cool stuff: {
-        friends.map(({ name, url }, i) => (
-          <>{i > 0 && (i === friends.length - 1 ? ' and ' : ', ')}<a href={url} target="_blank">{name}</a></>
-        ))
-      }.
+      The best way to reach me is email, at <a class="email" href={`mailto:${email}`} data-copy={email}>{email}<span class="tick" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7.5 2.5 2.5L11 4.5"></path></svg></span><span role="status"></span></a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
     </p>
   </main>
 </Page>
 
 <style>
-  /* the page's spare height, so the note can sit at the bottom of it, over the footer */
-  main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
   /* the Gist intro's type and fade, left-aligned */
   .lead {
     font-size: var(--text-lg);
@@ -42,6 +22,39 @@ const friends = [
     text-wrap: pretty;
     animation: show 0.6s both;
   }
+
+  /* clicking the email copies it (scripts/copy.ts), and a small tick slides in after it for a moment, nudging the rest of
+     the line over. The tick is for the eye; the status says "Copied" to a screen reader, and is hidden */
+  .tick {
+    display: inline-block;
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    vertical-align: -0.06em;
+    transition:
+      width var(--base) var(--ease-out),
+      margin var(--base) var(--ease-out),
+      opacity var(--base);
+  }
+  .tick svg {
+    display: block;
+    width: 0.7em;
+    height: 0.7em;
+  }
+  .email[data-copied] .tick {
+    width: 0.7em;
+    margin-left: 0.15em;
+    opacity: 1;
+  }
+  .email [role='status'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* X's logo in place of the letter, cap height on the baseline. Text underlines skip a picture, so its underline is a
      border, drawn where and as the other links' is */
   .x {
@@ -58,21 +71,14 @@ const friends = [
     height: 0.7em;
     width: auto;
   }
-  /* grey body text, as the footer is, in a beat after the sentence */
-  .note {
-    margin-top: auto;
-    padding-top: var(--page); /* the least room under the sentence */
-    color: var(--muted);
-    animation: show 0.6s 0.16s both;
-  }
+
   @keyframes show {
     from {
       opacity: 0;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lead,
-    .note {
+    .lead {
       animation: none;
     }
   }
