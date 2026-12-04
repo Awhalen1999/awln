@@ -198,7 +198,7 @@ eachPage(() => {
     entering.hidden = true;
     entering.removeAttribute('data-leaving');
     leaving.dataset.leaving = '';
-    if (open >= 0 && scrollY > 0) scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+    if (open >= 0 && scrollY > 0) scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
     timer = window.setTimeout(() => {
       leaving.hidden = true;
       leaving.removeAttribute('data-leaving');

@@ -69,6 +69,9 @@ eachPage(() => {
     card.style.transition = t
       ? ['top', 'left', 'width', 'height', 'transform'].map((p) => `${p} ${t}ms ${ease}`).join(', ')
       : 'none';
+    // its rim thickens and thins on the same timing (global.css)
+    card.style.setProperty('--zoom-time', `${t}ms`);
+    card.style.setProperty('--zoom-ease', ease);
     card.style.top = `${px(box.top)}px`;
     card.style.left = `${px(box.left)}px`;
     card.style.width = `${px(box.width)}px`;

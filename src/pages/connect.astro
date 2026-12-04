@@ -7,20 +7,15 @@ const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
 
 <Page title="Connect · Alex Whalen">
   <main>
-    <p class="lead">
-      The best way to reach me is email, at <a class="email" href={`mailto:${email}`} data-copy={email}>{email}<span class="tick" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7.5 2.5 2.5L11 4.5"></path></svg></span><span role="status"></span></a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
+    <p class="intro enter">
+      The best way to reach me is email, at <a class="email" href={`mailto:${email}`} data-copy={email}>{email}<span class="tick" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7.5 2.5 2.5L11 4.5"></path></svg></span><span role="status"></span></a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
     </p>
   </main>
 </Page>
 
 <style>
-  /* the Gist intro's type and fade, left-aligned */
-  .lead {
-    font-size: var(--text-lg);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+  .intro {
     text-wrap: pretty;
-    animation: show 0.6s both;
   }
 
   /* clicking the email copies it (scripts/copy.ts), and a small tick slides in after it for a moment, nudging the rest of
@@ -72,14 +67,9 @@ const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
     width: auto;
   }
 
-  @keyframes show {
-    from {
-      opacity: 0;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .lead {
-      animation: none;
+    .tick {
+      transition: opacity var(--base);
     }
   }
 </style>

@@ -30,11 +30,11 @@ const lines = [
 
 <Page>
   <main>
-    <p class="intro">
+    <p class="intro enter">
       {
-        lines.map(({ lead, filler }, i) => (
+        lines.map(({ lead, filler }) => (
           // no space between lead and filler: the filler brings its own space or punctuation
-          <><span class="line" style={`--i: ${i}`}><span class="lead" set:html={lead} /><span class="filler" aria-hidden="true">{filler}</span></span>{' '}</>
+          <><span class="line"><span class="lead" set:html={lead} /><span class="filler" aria-hidden="true">{filler}</span></span>{' '}</>
         ))
       }
     </p>
@@ -52,14 +52,9 @@ const lines = [
 
   .intro {
     text-align: center;
-    font-size: var(--text-lg);
-    font-weight: 500;
-    letter-spacing: -0.01em;
   }
   .line {
     filter: blur(0.25px);
-    animation: show 0.6s both;
-    animation-delay: calc(0.16s * var(--i));
   }
   .filler {
     filter: blur(6px);
@@ -91,16 +86,5 @@ const lines = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-
-  @keyframes show {
-    from {
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .line {
-      animation: none;
-    }
   }
 </style>
