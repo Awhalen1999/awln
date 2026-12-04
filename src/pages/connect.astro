@@ -1,7 +1,79 @@
 ---
 import Page from '../layouts/Page.astro';
+
+const email = 'awhalendev@gmail.com';
+const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
+// placeholders until the real ones are in
+const friends = [
+  { name: '[Name 1]', url: 'https://example.com' },
+  { name: '[Name 2]', url: 'https://example.com' },
+  { name: '[Name 3]', url: 'https://example.com' },
+];
 ---
 
 <Page title="Connect · Alex Whalen">
-  <main></main>
+  <main>
+    <p class="lead">
+      The best way to reach me is email, at <a href={`mailto:${email}`}>{email}</a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
+    </p>
+    <!-- a quiet note low on the page, just above the footer -->
+    <p class="note">
+      P.S. Check out some of my friends too, they make cool stuff: {
+        friends.map(({ name, url }, i) => (
+          <>{i > 0 && (i === friends.length - 1 ? ' and ' : ', ')}<a href={url} target="_blank">{name}</a></>
+        ))
+      }.
+    </p>
+  </main>
 </Page>
+
+<style>
+  /* the page's spare height, so the note can sit at the bottom of it, over the footer */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  /* the Gist intro's type and fade, left-aligned */
+  .lead {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+    animation: show 0.6s both;
+  }
+  /* X's logo in place of the letter, cap height on the baseline. Text underlines skip a picture, so its underline is a
+     border, drawn where and as the other links' is */
+  .x {
+    display: inline-block;
+    padding-bottom: 3px;
+    border-bottom: var(--stroke) solid var(--muted);
+    line-height: 0;
+    transition: border-color var(--fast);
+  }
+  .x:hover {
+    border-color: var(--fg);
+  }
+  .x svg {
+    height: 0.7em;
+    width: auto;
+  }
+  /* grey body text, as the footer is, in a beat after the sentence */
+  .note {
+    margin-top: auto;
+    padding-top: var(--page); /* the least room under the sentence */
+    color: var(--muted);
+    animation: show 0.6s 0.16s both;
+  }
+  @keyframes show {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lead,
+    .note {
+      animation: none;
+    }
+  }
+</style>
