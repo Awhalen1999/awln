@@ -5,7 +5,7 @@
 import { eachPage, ms } from './site';
 
 const FEED = 'https://changelog.awln.dev';
-const FIRST = 6; // releases shown before "Show older"
+const FIRST = 6; // releases shown before "Earlier"
 const SHOWN = 3; // changes shown before "N more"
 
 type Release = { app: string; version: string; date: string; notes: string };
@@ -101,9 +101,7 @@ eachPage(() => {
     items = releases.map(release);
     list.replaceChildren(...items);
 
-    const behind = releases.length - FIRST;
-    veil.inert = behind <= 0;
-    older.textContent = `Show ${behind} older`;
+    veil.inert = releases.length <= FIRST;
     older.addEventListener('click', () => {
       for (const item of items) item.inert = false;
       veil.inert = true;

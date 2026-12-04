@@ -25,6 +25,8 @@
   --radius: 16px;
   --stroke: 2px;
   --hairline: color-mix(in srgb, var(--fg) 12%, transparent);
+  /* behind a hovered control; more on black, where faint shows less */
+  --tint: light-dark(rgb(19 21 23 / 0.05), rgb(255 255 255 / 0.1));
   --lift: 0 0 0 1px var(--hairline), 0 4px 14px -10px rgb(53 53 79 / 0.4), 0 11px 28px -10px rgb(53 53 79 / 0.1);
 
   /* the scripts read these too */
