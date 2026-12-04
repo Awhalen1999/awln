@@ -1,5 +1,6 @@
-// The Things page's changelog: every release of the apps, newest first, read from the changelog worker
-// so it's current without a rebuild.
+// The Folio page's changelog: every release of the apps, newest first, read from the changelog worker
+// so it's current without a rebuild. It's fetched once, as soon as any page of the site loads, and kept across page
+// swaps, so by the time someone opens the Folio page it's already here and the page arrives whole.
 
 import { eachPage, ms } from './site';
 
@@ -16,6 +17,16 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) =>
 const THIS_YEAR = String(new Date().getFullYear());
 
 const listItem = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
+
+// if the feed is down the changelog stays empty, and the next visit to the page tries again
+const load = (): Promise<Release[]> =>
+  fetch(FEED)
+    .then((response) => response.json())
+    .catch(() => {
+      feed = undefined;
+      return [];
+    });
+let feed: Promise<Release[]> | undefined = load();
 
 eachPage(() => {
   const changelog = document.querySelector<HTMLElement>('.changelog');
@@ -99,19 +110,18 @@ eachPage(() => {
     });
   };
 
-  const controller = new AbortController();
-  const { signal } = controller;
-  fetch(FEED, { signal })
-    .then((response) => response.json())
-    .then(render)
-    .catch(() => {}); // the changelog stays empty if the feed is down
-
-  return () => controller.abort();
+  // unless the visitor has left the page before it arrives
+  let here = true;
+  feed ??= load();
+  feed.then((releases) => here && render(releases));
+  return () => {
+    here = false;
+  };
 });
 
 // Opening an app: the switch's laptop or a release's icon unfolds a row of dots under the switch and
 // swaps the changelog for the showcase, the app's name and line over its device. One scroll, swipe or arrow key down
-// moves it into place under the dots, and up moves it back (the CSS). The switch's list, the open app's dot, the Things
+// moves it into place under the dots, and up moves it back (the CSS). The switch's list, the open app's dot, the Folio
 // link or Escape goes back; another dot, a sideways swipe or the side arrow keys move between apps.
 const SWIPE = 40; // px of scroll that counts as one move
 

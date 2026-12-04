@@ -26,9 +26,9 @@ const apps = [
 ];
 ---
 
-<Page title="Things · Alex Whalen">
+<Page title="Folio · Alex Whalen">
   <main>
-    <!-- a switch between the changelog and the apps (scripts/things.ts); an app open, a row of dots unfolds under it -->
+    <!-- a switch between the changelog and the apps (scripts/folio.ts); an app open, a row of dots unfolds under it -->
     <div class="apps">
       <div class="bar">
         <div class="views">
@@ -47,7 +47,7 @@ const apps = [
       </div>
     </div>
 
-    <!-- scripts/things.ts fills it from the changelog worker -->
+    <!-- scripts/folio.ts fills it from the changelog worker -->
     <section class="changelog" aria-label="Changelog">
       <ol class="releases"></ol>
       <!-- the releases past the first few wait under a blur, sharpest at the top -->
@@ -78,7 +78,7 @@ const apps = [
       </template>
     </section>
 
-    <!-- an app, open (scripts/things.ts): its name and a line about it over the device it runs on. The screens are
+    <!-- an app, open (scripts/folio.ts): its name and a line about it over the device it runs on. The screens are
          placeholders until there are recordings: swap a <video class="screen"> in for a striped one -->
     <section class="showcase" aria-label="Apps" hidden>
       <div class="titles">
@@ -117,7 +117,7 @@ const apps = [
     <!-- the way back, while an app is open -->
     <button class="back" type="button">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 2 5.5l3 3"></path><path d="M2.5 5.5h6a3.5 3.5 0 0 1 0 7H7"></path></svg>
-      Things
+      Folio
     </button>
   </main>
 </Page>
@@ -239,7 +239,7 @@ const apps = [
     }
   }
   /* while an app is open the page holds still, with two places to be: the top, and the app in place (below), which one
-     scroll, swipe or arrow key moves between (scripts/things.ts). Sideways swipes move between apps rather than going back
+     scroll, swipe or arrow key moves between (scripts/folio.ts). Sideways swipes move between apps rather than going back
      a page, and the footer steps out */
   :global(html:has(main[data-open])) {
     overflow: hidden;
@@ -289,7 +289,7 @@ const apps = [
   }
 
   /* every app's name and device, stacked: the open app's showing, the others waiting either side, so moving between
-     apps slides one out and the next in (scripts/things.ts sets data-pos) */
+     apps slides one out and the next in (scripts/folio.ts sets data-pos) */
   .titles,
   .stage {
     display: grid;
@@ -396,7 +396,7 @@ const apps = [
   /* the app in place: it rises to 88px down, its name just under the dots, which go up level with the way back, and the
      device comes forward. The header, nav and switch fall back behind it, the header and nav shrinking toward the gap
      between them as they fade, so the page seems to move away rather than scroll. All on the rise, both ways (--travel is
-     how far down the switch starts, scripts/things.ts) */
+     how far down the switch starts, scripts/folio.ts) */
   main[data-placed] .apps {
     transform: translateY(calc(24px - var(--bar) - var(--travel)));
   }
@@ -542,7 +542,7 @@ const apps = [
     opacity: 0;
   }
 
-  /* the changelog: newest first, each release's date on the right of its name (scripts/things.ts) */
+  /* the changelog: newest first, each release's date on the right of its name (scripts/folio.ts) */
   .changelog {
     position: relative;
   }
@@ -561,7 +561,7 @@ const apps = [
     padding-bottom: var(--group);
   }
 
-  /* each one tilted a little differently. It opens its app (scripts/things.ts) */
+  /* each one tilted a little differently. It opens its app (scripts/folio.ts) */
   .logo {
     margin-bottom: 6px; /* plus the release's gap */
     padding: 0;
@@ -654,7 +654,7 @@ const apps = [
   .rest {
     margin-top: -6px; /* takes back the release's gap, so the extra changes run straight on */
   }
-  /* the items come from scripts/things.ts, so :global. Each has a short dash, in the list's indent */
+  /* the items come from scripts/folio.ts, so :global. Each has a short dash, in the list's indent */
   .changes > :global(li) {
     position: relative;
   }

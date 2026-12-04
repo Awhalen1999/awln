@@ -18,10 +18,10 @@ const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the i
 
 const tabs = [
   { href: '/', label: 'Gist' },
-  { href: '/things', label: 'Things' },
+  { href: '/folio', label: 'Folio' },
   { href: '/connect', label: 'Connect' },
 ];
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/things/' → '/things'
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/folio/' → '/folio'
 
 // build time, in St. John's
 const updated = new Date();
@@ -47,6 +47,8 @@ const time = updated
     <meta name="description" content={description} />
     <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
+    <!-- the changelog feed, which scripts/folio.ts fetches as the site loads: connect to it early -->
+    <link rel="preconnect" href="https://changelog.awln.dev" crossorigin />
     <!-- sets the theme before the first paint, so it never flashes the wrong one -->
     <script is:inline define:vars={{ DAY }}>
       let mode = 'auto';
@@ -99,7 +101,7 @@ const time = updated
       import '../scripts/preview';
       import '../scripts/signature';
       import '../scripts/theme';
-      import '../scripts/things';
+      import '../scripts/folio';
       import '../scripts/zoom';
     </script>
   </body>
