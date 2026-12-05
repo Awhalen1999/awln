@@ -10,7 +10,6 @@ interface Env {
 
 const FEEDS = [
   { app: 'koi', name: 'Koi', url: 'https://update.koi.surf/changelog.json' },
-  { app: 'pluck', name: 'Pluck', url: 'https://downloads.pluck.awln.dev/changelog.json' },
   { app: 'mergemole', name: 'MergeMole', url: 'https://downloads.mergemole.app/changelog.json' },
 ];
 
