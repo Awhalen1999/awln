@@ -3,6 +3,40 @@ import Page from '../layouts/Page.astro';
 
 const email = 'awhalendev@gmail.com';
 const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
+// an icon, their site's, sits in a circle before the name;
+// a preview, a picture of their site, shows in the card when you point at it
+const friends: { name: string; url: string; icon?: string; preview?: string }[] = [
+  {
+    name: 'Marco',
+    url: 'https://delrizzo.dev',
+    icon: '/images/delrizzo-icon.webp',
+    preview: '/images/delrizzo-preview.webp',
+  },
+  {
+    name: 'Ethan',
+    url: 'https://ecrann.dev',
+    icon: '/images/ecrann-icon.webp',
+    preview: '/images/ecrann-preview.webp',
+  },
+  {
+    name: 'Jack',
+    url: 'https://jackharrhy.dev',
+    icon: '/images/jackharrhy-icon.svg', // his favicon, the teapot emoji, on his site's cream
+    preview: '/images/jackharrhy-preview.webp',
+  },
+  {
+    name: 'Mahin',
+    url: 'https://msindhwani.dev',
+    icon: '/images/msindhwani-icon.webp',
+    preview: '/images/msindhwani-preview.webp',
+  },
+  {
+    name: 'Sam',
+    url: 'https://www.samayo.me',
+    icon: '/images/samayo-icon.webp',
+    preview: '/images/samayo-preview.webp',
+  },
+];
 ---
 
 <Page title="Connect · Alex Whalen">
@@ -10,12 +44,46 @@ const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
     <p class="intro enter">
       The best way to reach me is email, at <a class="email" href={`mailto:${email}`} data-copy={email}>{email}<span class="tick" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7.5 2.5 2.5L11 4.5"></path></svg></span><span role="status"></span></a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
     </p>
+    <p class="note enter" style="--i: 1">
+      P.S. Check out some of my friends too, they make cool stuff: {
+        friends.map(({ name, url, icon, preview }, i) => (
+          <>{i > 0 && (i === friends.length - 1 ? ' and ' : ', ')}<a href={url} target="_blank" data-preview={preview}>{icon && <img class="icon" src={icon} alt="" />}{name}</a></>
+        ))
+      }.
+    </p>
   </main>
 </Page>
 
 <style>
+  /* the page's spare height, so the note can sit at the bottom of it, over the footer */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
   .intro {
     text-wrap: pretty;
+  }
+  /* a quiet P.S. in the footer's grey; pointing at a friend shows their site in the same card as Gist's (scripts/preview.ts) */
+  .note {
+    margin-top: auto;
+    padding-top: var(--page); /* the least room under the sentence */
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  /* a friend's icon and name wrap to the next line together */
+  .note a {
+    white-space: nowrap;
+  }
+  /* a friend's site icon, a little taller than the text and rimmed as the Folio's are */
+  .icon {
+    display: inline-block;
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    vertical-align: -0.2em;
+    box-shadow: 0 0 0 1px var(--hairline);
   }
 
   /* clicking the email copies it (scripts/copy.ts), and a small tick slides in after it for a moment, nudging the rest of

@@ -520,7 +520,7 @@ const apps = [
     padding-bottom: var(--group);
   }
 
-  /* each one tilted a little differently. It opens its app (scripts/folio.ts) */
+  /* square and resting close to the page. It opens its app (scripts/folio.ts) */
   .logo {
     margin-bottom: 6px; /* plus the release's gap */
     padding: 0;
@@ -530,35 +530,28 @@ const apps = [
     cursor: pointer;
     box-shadow:
       0 0 0 1px var(--hairline),
-      0 6px 10px -6px rgb(0 0 0 / 0.35);
-    rotate: var(--tilt, -6deg);
+      0 2px 4px -2px rgb(0 0 0 / 0.16);
     transition:
       rotate var(--slow) var(--ease-out),
-      scale var(--slow) var(--ease-out),
-      translate var(--slow) var(--ease-out);
-  }
-  .releases > :nth-child(even) {
-    --tilt: 5deg;
-  }
-  .releases > :nth-child(3n) {
-    --tilt: -3deg;
+      translate var(--slow) var(--ease-out),
+      box-shadow var(--slow) var(--ease-out);
   }
   .logo img {
     display: block;
     border-radius: inherit;
   }
-  /* pointing anywhere at a release squares its icon up and brings its date forward; pointing at the icon lifts it */
+  /* pointing anywhere at a release tips its icon up off the page and brings its date forward */
   @media (hover: hover) {
-    .release:hover .logo {
-      rotate: 0deg;
+    .release:hover .logo,
+    .logo:focus-visible {
+      rotate: -4deg;
+      translate: 0 -2px;
+      box-shadow:
+        0 0 0 1px var(--hairline),
+        0 8px 14px -8px rgb(0 0 0 / 0.32);
     }
     .release:hover .date {
       color: var(--muted-hover);
-    }
-    .logo:is(:hover, :focus-visible) {
-      rotate: 0deg;
-      scale: 1.12;
-      translate: 0 -2px;
     }
   }
 
