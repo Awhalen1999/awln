@@ -10,9 +10,7 @@ const signed = () => {
 const sign = () => {
   try {
     sessionStorage.setItem('signed', '1');
-  } catch {
-    // storage is blocked
-  }
+  } catch {}
 };
 
 eachPage(() => {

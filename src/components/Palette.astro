@@ -14,7 +14,7 @@
 <style>
   .palette {
     padding: 10px;
-    margin: -10px; /* a bigger target without taking more room */
+    margin: -10px;
     border: 0;
     background: none;
     color: var(--muted);
@@ -22,7 +22,7 @@
     transition: color var(--fast);
   }
   .palette:not([data-ready]) {
-    display: none; /* until the script has the colours */
+    display: none;
   }
   .palette:hover {
     color: var(--muted-hover);
@@ -53,8 +53,6 @@
     fill: currentColor;
   }
 
-  /* scripts/palette.ts: it nods and its eyes go x x, the colours change, it comes back up and opens them. Each dot
-     shrinks as its x grows from the same spot */
   .features {
     transition: translate var(--fast) var(--ease-out);
   }
@@ -74,7 +72,6 @@
     scale: 1;
   }
 
-  /* no nod, and the eyes fade rather than grow */
   @media (prefers-reduced-motion: reduce) {
     .palette[data-nod] .features {
       translate: none;

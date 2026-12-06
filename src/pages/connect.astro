@@ -3,9 +3,7 @@ import Page from '../layouts/Page.astro';
 
 const email = 'awhalendev@gmail.com';
 const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
-// an icon, their site's, sits in a circle before the name;
-// a preview, a picture of their site, shows in the card when you point at it
-const friends: { name: string; url: string; icon?: string; preview?: string }[] = [
+const friends: { name: string; url: string; icon?: string; emoji?: boolean; preview?: string }[] = [
   {
     name: 'Marco',
     url: 'https://delrizzo.dev',
@@ -21,19 +19,22 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
   {
     name: 'Jack',
     url: 'https://jackharrhy.dev',
-    icon: '/images/jackharrhy-icon.svg', // his favicon, the teapot emoji, on his site's cream
+    icon: '/images/jackharrhy-icon.svg',
+    emoji: true,
     preview: '/images/jackharrhy-preview.webp',
   },
   {
     name: 'Ethan',
     url: 'https://ethandenny.dev',
-    icon: '/images/ethandenny-icon.svg', // his favicon, the wizard emoji, on his site's white
+    icon: '/images/ethandenny-icon.svg',
+    emoji: true,
     preview: '/images/ethandenny-preview.webp',
   },
   {
     name: 'Mitch',
     url: 'https://mitchellhynes.com',
     icon: '/images/mitchellhynes-icon.webp',
+    emoji: true,
     preview: '/images/mitchellhynes-preview.webp',
   },
   {
@@ -58,8 +59,8 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
     </p>
     <p class="note enter" style="--i: 1">
       P.S. Check out some of my friends too, they make cool stuff: {
-        friends.map(({ name, url, icon, preview }, i) => (
-          <>{i > 0 && (i === friends.length - 1 ? ' and ' : ', ')}<a href={url} target="_blank" data-preview={preview}>{icon && <img class="icon" src={icon} alt="" />}{name}</a></>
+        friends.map(({ name, url, icon, emoji, preview }, i) => (
+          <>{i > 0 && (i === friends.length - 1 ? ' and ' : ', ')}<a href={url} target="_blank" data-preview={preview}>{icon && <img class:list={['icon', { emoji }]} src={icon} alt="" />}{name}</a></>
         ))
       }.
     </p>
@@ -67,7 +68,6 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
 </Page>
 
 <style>
-  /* the page's spare height, so the note can sit at the bottom of it, over the footer */
   main {
     flex: 1;
     display: flex;
@@ -76,30 +76,29 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
   .intro {
     text-wrap: pretty;
   }
-  /* a quiet P.S. in the footer's grey; pointing at a friend shows their site in the same card as Gist's (scripts/preview.ts) */
   .note {
     margin-top: auto;
-    padding-top: var(--page); /* the least room under the sentence */
+    padding-top: var(--page);
     color: var(--muted);
     text-wrap: pretty;
   }
-  /* a friend's icon and name wrap to the next line together */
   .note a {
     white-space: nowrap;
   }
-  /* a friend's site icon, a little taller than the text and rimmed as the Folio's are */
   .icon {
     display: inline-block;
     width: 1.3em;
     height: 1.3em;
     margin-right: 0.35em;
     border-radius: 50%;
-    vertical-align: -0.3em; /* centred on the capitals, as before */
+    vertical-align: -0.3em;
     box-shadow: 0 0 0 1px var(--hairline);
   }
+  .icon.emoji {
+    border-radius: 0;
+    box-shadow: none;
+  }
 
-  /* clicking the email copies it (scripts/copy.ts), and a small tick slides in after it for a moment, nudging the rest of
-     the line over. The tick is for the eye; the status says "Copied" to a screen reader, and is hidden */
   .tick {
     display: inline-block;
     width: 0;
@@ -130,8 +129,6 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
     white-space: nowrap;
   }
 
-  /* X's logo in place of the letter, cap height on the baseline. Text underlines skip a picture, so its underline is a
-     border, drawn where and as the other links' is */
   .x {
     display: inline-block;
     padding-bottom: 3px;

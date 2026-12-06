@@ -3,7 +3,6 @@
   "name": "awln-changelog",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-20",
-  // served only at changelog.awln.dev; the first deploy creates its DNS record
   "routes": [{ "pattern": "changelog.awln.dev", "custom_domain": true }],
   "workers_dev": false,
   "observability": {

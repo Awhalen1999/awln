@@ -1,8 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
 
-// The apps, in the order the dots and the showcase run. Each id names the app's icon and its releases in the changelog
-// feed. Opened, an app shows its name, a line about it (from its own site) and the device it runs on.
 const apps = [
   {
     id: 'mergemole',
@@ -16,7 +14,6 @@ const apps = [
     device: 'mac',
     line: 'The best parts of every browser, with the bad parts fixed.',
   },
-  // Cod goes here once it ships: its id has to match its releases in the changelog feed and its icon in /images/icons
   {
     id: 'kaboodle',
     name: 'Kaboodle',
@@ -28,7 +25,6 @@ const apps = [
 
 <Page title="Folio · Alex Whalen">
   <main>
-    <!-- a switch between the changelog and the apps (scripts/folio.ts); an app open, a row of dots unfolds under it -->
     <div class="apps">
       <div class="bar enter">
         <div class="views">
@@ -47,10 +43,8 @@ const apps = [
       </div>
     </div>
 
-    <!-- scripts/folio.ts fills it from the changelog worker -->
     <section class="changelog" aria-label="Changelog">
       <ol class="releases"></ol>
-      <!-- the releases past the first few wait under a blur, sharpest at the top -->
       <div class="veil" inert>
         <span style="--blur: 1px; --from: 80%; --to: 100%"></span>
         <span style="--blur: 2px; --from: 55%; --to: 80%"></span>
@@ -78,8 +72,6 @@ const apps = [
       </template>
     </section>
 
-    <!-- an app, open (scripts/folio.ts): its name and a line about it over the device it runs on. The screens are
-         placeholders until there are recordings: swap a <video class="screen"> in for a striped one -->
     <section class="showcase enter" aria-label="Apps" hidden>
       <div class="titles">
         {
@@ -114,7 +106,6 @@ const apps = [
       </div>
     </section>
 
-    <!-- the way back, while an app is open -->
     <button class="back" type="button">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 2 5.5l3 3"></path><path d="M2.5 5.5h6a3.5 3.5 0 0 1 0 7H7"></path></svg>
       Folio
@@ -123,10 +114,9 @@ const apps = [
 </Page>
 
 <style>
-  /* flex rather than grid, so the dots and the device can stick (a grid item can't leave its cell) */
   main {
-    --bar: 32px; /* the switch's row */
-    --dots: 48px; /* the row of dots that unfolds under it */
+    --bar: 32px;
+    --dots: 48px;
     display: flex;
     flex-direction: column;
     gap: var(--block);
@@ -136,7 +126,6 @@ const apps = [
     display: grid;
     transition: transform var(--move) var(--rise);
   }
-  /* the switch, on the right */
   .bar {
     display: flex;
     justify-content: flex-end;
@@ -173,8 +162,6 @@ const apps = [
     }
   }
 
-  /* an app open: a row of dots unfolds under the switch, the open app's larger and solid. Its dot takes you back; the
-     others move to their app */
   .dots {
     display: flex;
     justify-content: center;
@@ -199,7 +186,7 @@ const apps = [
   .dot::before {
     content: "";
     position: absolute;
-    inset: -8px; /* a target bigger than the dot */
+    inset: -8px;
   }
   .dot[aria-current] {
     width: 10px;
@@ -209,9 +196,6 @@ const apps = [
   .dot:hover {
     background: var(--muted-hover);
   }
-  /* while an app is open the page holds still, with two places to be: the top, and the app in place (below), which one
-     scroll, swipe or arrow key moves between (scripts/folio.ts). Sideways swipes move between apps rather than going back
-     a page, and the footer steps out */
   :global(html:has(main[data-open])) {
     overflow: hidden;
     overscroll-behavior: none;
@@ -220,8 +204,6 @@ const apps = [
     display: none;
   }
 
-  /* the changelog and the showcase trade places. The one leaving fades where it is: the dots unfolding or folding above
-     would shift it, so it moves the other way by as much, on the same curve. The one arriving comes in with the rise */
   .changelog,
   .showcase {
     transition:
@@ -238,7 +220,6 @@ const apps = [
   .showcase[data-leaving] {
     translate: 0 var(--dots);
   }
-  /* back from an app, the changelog comes in whole, as the showcase does, rather than release by release */
   .changelog[data-back] {
     animation: var(--enter);
   }
@@ -254,15 +235,12 @@ const apps = [
     display: none;
   }
 
-  /* every app's name and device, stacked: the open app's showing, the others waiting either side, so moving between
-     apps slides one out and the next in (scripts/folio.ts sets data-pos) */
   .titles,
   .stage {
     display: grid;
     justify-items: center;
     align-items: start;
   }
-  /* a name whose line runs shorter sits low, so it's always the same distance above the device */
   .titles {
     align-items: end;
   }
@@ -286,7 +264,6 @@ const apps = [
     translate: 16px 0;
   }
 
-  /* the open app's name and a line about it */
   .title {
     display: grid;
     justify-items: center;
@@ -310,7 +287,6 @@ const apps = [
     text-wrap: balance;
   }
 
-  /* the devices, across the whole window so the Mac can be wider than the column, and centred */
   .stage {
     width: 100vw;
     margin-inline: calc(50% - 50vw);
@@ -321,7 +297,6 @@ const apps = [
     scale: 0.96;
   }
 
-  /* the way back, top left and level with the stuck dots, there from the moment an app opens */
   .back {
     position: fixed;
     top: 36px;
@@ -334,7 +309,7 @@ const apps = [
     border: 0;
     background: none;
     font: inherit;
-    line-height: 24px; /* so its middle is level with the stuck dots' */
+    line-height: 24px;
     color: var(--muted);
     cursor: pointer;
     opacity: 0;
@@ -352,10 +327,6 @@ const apps = [
     color: var(--muted-hover);
   }
 
-  /* the app in place: it rises to 80px down, its name just under the dots, which go up level with the way back, and the
-     device comes forward. The header, nav and switch fall back behind it, the header and nav shrinking toward the gap
-     between them as they fade, so the page seems to move away rather than scroll. All on the rise, both ways (--travel is
-     how far down the switch starts, scripts/folio.ts) */
   main[data-placed] .apps {
     transform: translateY(calc(24px - var(--bar) - var(--travel)));
   }
@@ -395,11 +366,8 @@ const apps = [
     visibility: hidden;
   }
 
-  /* the devices, drawn in CSS. Each is sized to fit under the app's name in the smallest the window gets (240px is the
-     stop, a two-line name, the gap and a margin), so the whole device shows in place, and every detail is a share of its
-     width (--w), so it holds its proportions from a phone to a desktop */
   .mac {
-    --w: min(800px, (100vw - 2 * var(--gutter)) / 1.1, (100svh - 240px) * 1.5); /* 1.1 for the base's overhang */
+    --w: min(800px, (100vw - 2 * var(--gutter)) / 1.1, (100svh - 240px) * 1.5);
     width: var(--w);
   }
   .lid {
@@ -411,7 +379,6 @@ const apps = [
       inset 0 0 0 1px #2c2c30,
       0 40px 80px -40px rgb(0 0 0 / 0.5);
   }
-  /* the notch */
   .lid::before {
     content: "";
     position: absolute;
@@ -431,7 +398,6 @@ const apps = [
     background: linear-gradient(light-dark(#e4e4e7, #3f3f46), light-dark(#a1a1aa, #18181b));
     box-shadow: inset 0 1px 0 light-dark(#fff, #52525b);
   }
-  /* where the lid opens */
   .base::after {
     content: "";
     display: block;
@@ -452,7 +418,6 @@ const apps = [
       inset 0 0 0 1px #2c2c30,
       0 40px 80px -40px rgb(0 0 0 / 0.5);
   }
-  /* the Dynamic Island */
   .phone::before {
     content: "";
     position: absolute;
@@ -465,12 +430,10 @@ const apps = [
     border-radius: 999px;
     background: #000;
   }
-  /* the striped placeholder, until there's a recording */
   .screen {
     display: block;
     width: 100%;
     aspect-ratio: 16 / 10;
-    object-fit: cover;
     border-radius: calc(var(--w) * 0.0125);
     background: repeating-linear-gradient(
       -45deg,
@@ -483,7 +446,6 @@ const apps = [
     border-radius: calc(var(--w) * 0.147);
   }
 
-  /* folds shut while inert: its one child shrinks to nothing as it fades */
   .fold {
     display: grid;
     grid-template-rows: 1fr;
@@ -494,19 +456,18 @@ const apps = [
   .fold > div {
     min-height: 0;
     overflow: clip;
-    overflow-clip-margin: 8px; /* room for a logo's hover */
+    overflow-clip-margin: 8px;
   }
   .fold[inert] {
     grid-template-rows: 0fr;
     opacity: 0;
   }
 
-  /* the changelog: newest first, each release's date on the right of its name (scripts/folio.ts) */
   .changelog {
     position: relative;
   }
   .changelog:has(.veil:not([inert])) {
-    padding-bottom: var(--group); /* room for the button */
+    padding-bottom: var(--group);
   }
   .releases {
     margin: 0;
@@ -520,9 +481,8 @@ const apps = [
     padding-bottom: var(--group);
   }
 
-  /* square and resting close to the page. It opens its app (scripts/folio.ts) */
   .logo {
-    margin-bottom: 6px; /* plus the release's gap */
+    margin-bottom: 6px;
     padding: 0;
     border: 0;
     border-radius: 8px;
@@ -540,7 +500,6 @@ const apps = [
     display: block;
     border-radius: inherit;
   }
-  /* pointing anywhere at a release tips its icon up off the page and brings its date forward */
   @media (hover: hover) {
     .release:hover .logo,
     .logo:focus-visible {
@@ -577,10 +536,10 @@ const apps = [
   }
   .lead,
   .changes {
-    text-wrap: pretty; /* no one-word last lines */
+    text-wrap: pretty;
   }
   .lead:empty {
-    display: none; /* a release with no notes */
+    display: none;
   }
   .changes {
     display: grid;
@@ -594,9 +553,8 @@ const apps = [
     margin-top: 4px;
   }
   .rest {
-    margin-top: -6px; /* takes back the release's gap, so the extra changes run straight on */
+    margin-top: -6px;
   }
-  /* the items come from scripts/folio.ts, so :global. Each has a short dash, in the list's indent */
   .changes > :global(li) {
     position: relative;
   }
@@ -612,7 +570,6 @@ const apps = [
     opacity: 0.5;
   }
 
-  /* "Show N more" under a release and "Earlier" under the list: the same small button */
   .more,
   .older {
     display: inline-flex;
@@ -667,7 +624,6 @@ const apps = [
     pointer-events: auto;
   }
 
-  /* reduced motion: fades stay, movement goes (global.css) */
   @media (prefers-reduced-motion: reduce) {
     [data-leaving] {
       translate: none;

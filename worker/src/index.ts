@@ -1,5 +1,3 @@
-// Every app's releases in one list, newest first: [{ app, version, date, notes }]
-
 type Release = { app: string; version: string; date: string; notes: string };
 
 interface Env {
@@ -53,8 +51,6 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-// Sources
-
 async function feed({ app, name, url }: (typeof FEEDS)[number]): Promise<Release[]> {
   const list = await (await get(url)).json<{ version: string; date: string; notes: string }[]>();
   return list.map(({ version, date, notes }) => release(app, version, date, withoutTitle(notes, `${name} ${version}`)));
@@ -82,8 +78,6 @@ async function store(auth: Promise<string>, { app, id }: (typeof STORE)[number])
     });
 }
 
-// Normalizing
-
 function release(app: string, version: string, date: string, notes: string): Release {
   return { app, version, date: date.slice(0, 10), notes: tidy(notes) };
 }
@@ -104,8 +98,6 @@ function withoutTitle(notes: string, title: string): string {
 function newestFirst(a: Release, b: Release): number {
   return b.date.localeCompare(a.date) || b.version.localeCompare(a.version, 'en', { numeric: true });
 }
-
-// Helpers
 
 async function get(url: string, headers?: Record<string, string>): Promise<Response> {
   const response = await fetch(url, { headers });

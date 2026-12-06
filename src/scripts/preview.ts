@@ -1,15 +1,12 @@
-// Hovering or keyboard-focusing a link with data-preview="a.png b.png" shows those images, looping, in a card that
-// follows the pointer. One card serves every link on the page; data-preview-shape="square" makes it square.
-
 import { eachPage } from './site';
 
-const INTENT = 50; // ms
-const HOLD = 1500; // ms
-const FOLLOW = 20; // per second
-const LEAN = 0.002; // deg per px/s
-const MAX_LEAN = 2.5; // deg
-const OFFSET = 16; // px
-const MARGIN = 8; // px
+const INTENT = 50;
+const HOLD = 1500;
+const FOLLOW = 20;
+const LEAN = 0.002;
+const MAX_LEAN = 2.5;
+const OFFSET = 16;
+const MARGIN = 8;
 
 eachPage(() => {
   const links = document.querySelectorAll<HTMLAnchorElement>('a[data-preview]');
@@ -55,7 +52,7 @@ eachPage(() => {
   const step = (now: number) => {
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
     last = now;
-    const t = reduce.matches ? 1 : 1 - Math.exp(-FOLLOW * dt); // the same feel at 60Hz and 120Hz
+    const t = reduce.matches ? 1 : 1 - Math.exp(-FOLLOW * dt);
     const dx = (toX - x) * t;
     x += dx;
     y += (toY - y) * t;
@@ -73,11 +70,10 @@ eachPage(() => {
   const open = (link: HTMLAnchorElement, px: number, py: number) => {
     current = link;
     aim(px, py);
-    x = toX; // appear in place, not slide over from where it last closed
+    x = toX;
     y = toY;
     draw(0);
     show(0);
-    // every frame decoded first, so a cut never lands on a blank one
     Promise.all(images.map((image) => image.decode()))
       .then(() => {
         if (current !== link) return;
@@ -116,7 +112,7 @@ eachPage(() => {
 
   for (const link of links) {
     link.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse') return; // touch and pen get the plain link
+      if (event.pointerType !== 'mouse') return;
       load(link);
       pointerX = event.clientX;
       pointerY = event.clientY;
@@ -142,5 +138,5 @@ eachPage(() => {
     link.addEventListener('blur', close);
   }
 
-  return close; // the card leaves with the page, but its loop would keep running
+  return close;
 });

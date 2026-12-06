@@ -2,7 +2,7 @@
   "name": "awln-changelog",
   "private": true,
   "type": "module",
-  "description": "Every app's releases in one list, for the Work page.",
+  "description": "Every app's releases in one list, for the Folio page.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

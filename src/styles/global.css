@@ -1,11 +1,9 @@
 :root {
   color-scheme: light dark;
-  /* light: a warm off-white, a near-black and his grey for labels, after mikes.cv. Dark is still pure black and white */
   --bg: light-dark(#f9f5f5, #000);
   --fg: light-dark(#131517, #fff);
   --muted: light-dark(#969696, #a1a1aa);
   --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%);
-  --accent: light-dark(#3f52e4, #6b7bf0); /* his blue for now; lighter in dark so it holds up on black */
   --online: #34c759;
 
   --font: "ABC Diatype", ui-sans-serif, system-ui, sans-serif;
@@ -25,27 +23,47 @@
   --radius: 16px;
   --stroke: 2px;
   --hairline: color-mix(in srgb, var(--fg) 12%, transparent);
-  /* behind a hovered control; more on black, where faint shows less */
   --tint: light-dark(rgb(19 21 23 / 0.05), rgb(255 255 255 / 0.1));
   --lift: 0 0 0 1px var(--hairline), 0 4px 14px -10px rgb(53 53 79 / 0.4), 0 11px 28px -10px rgb(53 53 79 / 0.1);
 
-  /* the scripts read these too */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --fast: 160ms;
   --base: 250ms;
   --slow: 350ms;
-  /* a 1.4s spring with no bounce, sampled from motion. Entrances rise on it; big moves (an app into place) run on it,
-     quicker */
-  /* biome-ignore format: the samples read better in rows */
   --rise: linear(
-    0, 0.044, 0.142, 0.26, 0.38, 0.491, 0.588, 0.671, 0.74, 0.796, 0.841, 0.877, 0.905, 0.927, 0.944, 0.958, 0.968,
-    0.976, 0.982, 0.986, 0.99, 0.992, 0.994, 0.996, 0.997, 0.998, 0.998, 0.999, 1
+    0,
+    0.044,
+    0.142,
+    0.26,
+    0.38,
+    0.491,
+    0.588,
+    0.671,
+    0.74,
+    0.796,
+    0.841,
+    0.877,
+    0.905,
+    0.927,
+    0.944,
+    0.958,
+    0.968,
+    0.976,
+    0.982,
+    0.986,
+    0.99,
+    0.992,
+    0.994,
+    0.996,
+    0.997,
+    0.998,
+    0.998,
+    0.999,
+    1
   );
   --move: 0.8s;
-  /* how things come in, on every page (.enter, below) */
   --enter: fade-in var(--base) backwards, rise 1.4s var(--rise) backwards;
 }
-/* set by Page.astro and scripts/theme.ts; without them, the system's */
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -53,9 +71,6 @@
   color-scheme: dark;
 }
 
-/* the colour switcher's pairs (scripts/palette.ts), after lydialeiwang.com. Each is a pale and a deep colour; dark
-   swaps them. Paper, the default, is the site's own colours above. Lime, Tomato, Gold and Lilac's deep colours are a
-   shade darker than hers, so text clears 4.5:1 */
 :root:is(
   [data-palette="cobalt"],
   [data-palette="lime"],
@@ -116,12 +131,6 @@
   font-weight: 500;
   font-display: swap;
 }
-@font-face {
-  font-family: "ABC Diatype";
-  src: url("../assets/fonts/ABCDiatype-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
 
 *,
 *::before,
@@ -130,7 +139,7 @@
 }
 html {
   text-size-adjust: 100%;
-  scrollbar-width: none; /* so the column doesn't shift between short and long pages */
+  scrollbar-width: none;
 }
 body {
   margin: 0;
@@ -158,20 +167,17 @@ a[data-underline="none"] {
   text-decoration: none;
 }
 
-/* one focus ring for everything, in ink, clear of what it rings */
 :focus-visible {
   outline: var(--stroke) solid var(--fg);
   outline-offset: 4px;
 }
 
-/* the big line a page leads with */
 .intro {
   font-size: var(--text-lg);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
-/* coming in: a fade and a short rise. A list's items follow each other, 60ms apart, by --i */
 .enter {
   animation: var(--enter);
   animation-delay: calc(var(--i, 0) * 60ms);
@@ -187,7 +193,6 @@ a[data-underline="none"] {
   }
 }
 
-/* the rim is inset shadows rather than a border, so nothing tints the see-through fill */
 .glass {
   border-radius: var(--radius);
   background: linear-gradient(
@@ -208,7 +213,6 @@ a[data-underline="none"] {
     0 11px 28px -10px light-dark(#35354f1a, transparent);
 }
 
-/* scripts/preview.ts */
 .preview {
   position: fixed;
   top: 0;
@@ -234,7 +238,6 @@ a[data-underline="none"] {
   opacity: 1;
   visibility: visible;
 }
-/* frames cut from one to the next; only the card's opening settles */
 .preview img {
   position: absolute;
   inset: 0;
@@ -252,7 +255,6 @@ a[data-underline="none"] {
   opacity: 1;
 }
 
-/* scripts/zoom.ts, which thickens the hairline as the card grows */
 .zoom-card {
   position: relative;
   display: block;
@@ -268,7 +270,7 @@ a[data-underline="none"] {
   border: var(--zoom-border-width, 1px) solid var(--hairline);
   border-radius: inherit;
   pointer-events: none;
-  transition: border-width var(--zoom-time, var(--slow)) var(--zoom-ease, var(--ease-out)); /* the card's, from the script */
+  transition: border-width var(--zoom-time, var(--slow)) var(--zoom-ease, var(--ease-out));
 }
 .zoom-card.zoomed {
   position: fixed;
@@ -299,8 +301,6 @@ html.zoom-active body {
   touch-action: none;
 }
 
-/* scripts/signature.ts. Each stroke's delay (--d) and duration (--t) are set in the SVG. A stroke stays hidden until
-   its turn, because an unstarted stroke still shows its round cap as a dot */
 .signature {
   display: block;
   width: 112px;
@@ -320,19 +320,15 @@ html.zoom-active body {
   visibility: visible;
 }
 @media (prefers-reduced-motion: reduce) {
-  .signature .pen path {
-    animation: none;
-    visibility: visible;
-  }
-}
-
-/* with reduced motion, things still fade and change colour, but nothing moves, grows or turns: it's just there */
-@media (prefers-reduced-motion: reduce) {
   :root {
     --enter: fade-in var(--base) backwards;
   }
   .preview img {
     transition: none;
+  }
+  .signature .pen path {
+    animation: none;
+    visibility: visible;
   }
 }
 @keyframes write {

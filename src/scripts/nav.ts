@@ -1,17 +1,14 @@
-// The tab indicator's front edge leads and its back edge catches up, so it stretches toward the new tab.
-
 import { cubicBezier } from 'motion';
 import { bezier, ms } from './site';
 
-const STRETCH = 0.2; // of the jump, centre to centre
-const MAX_STRETCH = 80; // px
+const STRETCH = 0.2;
+const MAX_STRETCH = 80;
 const FRONT = ms('--base');
 const BACK = ms('--slow');
 
 const curve = cubicBezier(...bezier('--ease-out'));
 const ease = (x: number) => curve(Math.min(1, x));
 
-// how far the back edge trails, as a share of the jump; scaled so its peak is the stretch
 const trail = (u: number) => ease(u) - ease((u * FRONT) / BACK);
 let peak = 0;
 for (let u = 0; u < BACK / FRONT; u += 0.001) peak = Math.max(peak, trail(u));
@@ -70,17 +67,16 @@ if (nav && indicator) {
     if (current) go(current, false);
   };
   place();
-  document.fonts.ready.then(place); // the font changes the tabs' widths
+  document.fonts.ready.then(place);
   addEventListener('resize', place);
 
   for (const tab of tabs) {
     tab.addEventListener('click', (event) => {
-      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // opens elsewhere
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (tab !== current) go(tab, true);
     });
   }
 
-  // back and forward: the nav persisted, so catch it up with the page
   document.addEventListener('astro:after-swap', () => {
     const path = location.pathname.replace(/(.)\/$/, '$1');
     const tab = tabs.find((t) => t.pathname === path);

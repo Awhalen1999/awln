@@ -1,5 +1,3 @@
-// Markup: <button data-zoom><span class="zoom-card">…media…</span></button>
-
 import { eachPage, ms } from './site';
 
 const EASE = 'var(--ease-out)';
@@ -7,9 +5,9 @@ const PRESS = ms('--fast');
 const OPEN = ms('--slow');
 const CLOSE = ms('--base');
 const RESIZE = ms('--fast');
-const PRESSED = 0.97; // scale
-const SLOP = 8; // px a press can drift and still count as a click
-const SIZE = 0.7; // of the window, each way
+const PRESSED = 0.97;
+const SLOP = 8;
+const SIZE = 0.7;
 const SCROLL_KEYS = new Set([
   ' ',
   'ArrowDown',
@@ -45,8 +43,8 @@ eachPage(() => {
   let moved = false;
   let timer = 0;
 
-  const px = (n: number) => Math.round(n * devicePixelRatio) / devicePixelRatio; // whole device pixels
-  const time = (ms: number) => (reduce.matches ? 0 : ms);
+  const px = (n: number) => Math.round(n * devicePixelRatio) / devicePixelRatio;
+  const time = (duration: number) => (reduce.matches ? 0 : duration);
   const boxOf = (el: Element): Box => {
     const { top, left, width, height } = el.getBoundingClientRect();
     return { top, left, width, height };
@@ -63,13 +61,12 @@ eachPage(() => {
     return { top: px((innerHeight - height) / 2), left: px((innerWidth - width) / 2), width, height };
   };
 
-  const go = (box: Box, ms: number, ease: string) => {
+  const go = (box: Box, duration: number, ease: string) => {
     if (!card) return;
-    const t = time(ms);
+    const t = time(duration);
     card.style.transition = t
       ? ['top', 'left', 'width', 'height', 'transform'].map((p) => `${p} ${t}ms ${ease}`).join(', ')
       : 'none';
-    // its rim thickens and thins on the same timing (global.css)
     card.style.setProperty('--zoom-time', `${t}ms`);
     card.style.setProperty('--zoom-ease', ease);
     card.style.top = `${px(box.top)}px`;
@@ -78,11 +75,11 @@ eachPage(() => {
     card.style.height = `${px(box.height)}px`;
   };
 
-  const grow = (home: Box, ms: number) => {
+  const grow = (home: Box, duration: number) => {
     if (!card) return;
     const box = centred(home);
     card.style.setProperty('--zoom-border-width', `${Math.max(1, box.width / home.width)}px`);
-    go(box, ms, EASE);
+    go(box, duration, EASE);
   };
 
   const pin = (from: HTMLElement) => {
@@ -93,7 +90,7 @@ eachPage(() => {
     const box = boxOf(el);
     el.classList.add('zoomed');
     go(box, 0, EASE);
-    el.getBoundingClientRect(); // commit the pinned box before anything animates
+    el.getBoundingClientRect();
     listen(true);
     return true;
   };
@@ -122,7 +119,6 @@ eachPage(() => {
         if (state === 'opening') state = 'open';
       }, time(OPEN));
     };
-    // a quick press finishes sinking first
     const rest = pressedAt ? Math.max(0, PRESS - (performance.now() - pressedAt)) : 0;
     if (rest > 0) {
       go(sunk(home), rest, 'ease');
@@ -209,7 +205,6 @@ eachPage(() => {
       if (state === 'pressing') close();
     });
 
-    // keyboard clicks only (detail 0); pointer clicks are handled above
     el.addEventListener('click', (event) => {
       if (event.detail !== 0) return;
       if (state === 'idle' && pin(el)) open();

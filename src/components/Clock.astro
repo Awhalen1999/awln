@@ -28,12 +28,11 @@
     --second-hand: #ff3b30;
     position: relative;
   }
-  /* red on red, so on Tomato the hand takes the ink */
   :global(:root[data-palette='tomato']) .clock {
     --second-hand: var(--fg);
   }
   .clock:not([data-ready]) {
-    visibility: hidden; /* blank until the script has the time */
+    visibility: hidden;
   }
   .trigger,
   .card {
@@ -61,7 +60,7 @@
     right: 0;
     z-index: 30;
     padding: var(--gap);
-    border: 0; /* the glass draws its own rim */
+    border: 0;
     color: var(--fg);
     opacity: 0;
     visibility: hidden;
@@ -107,7 +106,7 @@
     font-size: var(--text-lg);
     font-weight: 500;
     letter-spacing: -0.01em;
-    font-variant-numeric: tabular-nums; /* so the time doesn't jitter as it changes */
+    font-variant-numeric: tabular-nums;
   }
   .place {
     color: var(--muted);
@@ -123,7 +122,6 @@
     stroke-width: 1.5;
   }
 
-  /* the script turns the hands through --hour, --minute and --second */
   .hand {
     stroke: currentColor;
     stroke-linecap: round;
@@ -160,7 +158,7 @@
     stroke-width: 1;
   }
   .dial .pin {
-    stroke: light-dark(#fafafa, #0f0f11); /* the card behind it, so the pin sits clear of the hands */
+    stroke: light-dark(#fafafa, #0f0f11);
     stroke-width: 1.5;
     paint-order: stroke;
   }

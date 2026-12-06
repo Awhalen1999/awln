@@ -10,7 +10,7 @@
 <style>
   .toggle {
     padding: 10px;
-    margin: -10px; /* a bigger target without taking more room */
+    margin: -10px;
     border: 0;
     background: none;
     color: var(--muted);
@@ -18,7 +18,7 @@
     transition: color var(--fast);
   }
   .toggle:not([data-ready]) {
-    display: none; /* until the script places the sun, so it doesn't slide in */
+    display: none;
   }
   .toggle:hover {
     color: var(--muted-hover);
@@ -32,7 +32,7 @@
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
-    stroke-dasharray: 0 1; /* a dot every tenth of the way */
+    stroke-dasharray: 0 1;
     opacity: 0;
   }
   .toggle[data-arc='day'] .day,

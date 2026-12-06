@@ -22,9 +22,8 @@ const tabs = [
   { href: '/folio', label: 'Folio' },
   { href: '/connect', label: 'Connect' },
 ];
-const path = Astro.url.pathname.replace(/(.)\/$/, '$1'); // '/folio/' → '/folio'
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
 
-// build time, in St. John's
 const updated = new Date();
 const zone = { timeZone: 'America/St_Johns' } as const;
 const date = updated
@@ -48,18 +47,14 @@ const time = updated
     <meta name="description" content={description} />
     <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
-    <!-- the changelog feed, which scripts/folio.ts fetches as the site loads: connect to it early -->
     <link rel="preconnect" href="https://changelog.awln.dev" crossorigin />
-    <!-- sets the theme and colours before the first paint, so it never flashes the wrong ones -->
     <script is:inline define:vars={{ DAY }}>
       let mode = 'auto';
       let palette = 'paper';
       try {
         mode = localStorage.getItem('theme') ?? 'auto';
         palette = localStorage.getItem('palette') ?? 'paper';
-      } catch {
-        // storage is blocked
-      }
+      } catch {}
       const format = new Intl.DateTimeFormat('en-US', { timeZone: 'America/St_Johns', hour: 'numeric', hourCycle: 'h23' });
       const hour = Number(format.format(new Date()));
       const day = hour >= DAY.from && hour < DAY.to;
@@ -75,14 +70,13 @@ const time = updated
           <img src={photo.src} alt="" width="32" height="32" />
           <span class="badge" aria-hidden="true"></span>
         </span>
-        <!-- kept between pages, so the clock keeps ticking --><div class="tools" transition:persist><Clock /><Palette /><ThemeToggle /></div>
+        <div class="tools" transition:persist><Clock /><Palette /><ThemeToggle /></div>
       </div>
       <div class="who">
         <h1>Alex Whalen</h1>
         <p>Software Developer</p>
       </div>
     </header>
-    <!-- kept between pages so the indicator can travel; animate="none" so the old one doesn't fade out behind it -->
     <nav transition:persist transition:animate="none">
       {tabs.map(({ href, label }) => <a href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
       <span class="indicator" aria-hidden="true"></span>
@@ -92,7 +86,6 @@ const time = updated
       <p>Last updated <a href={onThisDay} target="_blank" data-underline="none"><time datetime={updated.toISOString()}>{date}</time></a> at {time}</p>
       <button class="top" type="button" aria-label="Back to top"><Signature class="signature" aria-hidden="true" /></button>
     </footer>
-    <!-- autoplay ignores reduced motion -->
     <script is:inline data-astro-rerun>
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (const video of document.querySelectorAll('video')) video.pause();
@@ -113,7 +106,6 @@ const time = updated
 </html>
 
 <style>
-  /* at least a window tall, so a short page's footer sits at the bottom of the window rather than under the content */
   body {
     display: flex;
     flex-direction: column;
@@ -142,7 +134,6 @@ const time = updated
   .avatar {
     position: relative;
   }
-  /* follows the clock's online state, set in scripts/clock.ts */
   .badge {
     display: none;
     position: absolute;
@@ -178,7 +169,7 @@ const time = updated
     gap: var(--gap);
   }
   nav a {
-    padding-bottom: calc(var(--tight) + var(--stroke)); /* room for the indicator */
+    padding-bottom: calc(var(--tight) + var(--stroke));
     color: var(--muted);
     text-decoration: none;
     transition: color var(--fast);
@@ -189,7 +180,6 @@ const time = updated
   nav a[aria-current='page'] {
     color: var(--fg);
   }
-  /* scripts/nav.ts */
   .indicator {
     position: absolute;
     bottom: 0;
@@ -205,7 +195,7 @@ const time = updated
     align-items: end;
     gap: var(--gap);
     margin-top: auto;
-    padding-top: calc(var(--page) - var(--group)); /* the least room above it, on a long page */
+    padding-top: calc(var(--page) - var(--group));
     color: var(--muted);
   }
   footer a {

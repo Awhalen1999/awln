@@ -1,10 +1,6 @@
-// The colour switcher, after lydialeiwang.com: each click lands on a random pair, never the one showing. The header's
-// tools persist between pages (Page.astro), so this sets up once.
-
 import { ms } from './site';
 
-const KEY = 'palette'; // in localStorage; Page.astro reads it too
-// global.css has their colours. Paper is the site's own
+const KEY = 'palette';
 const PALETTES = ['Paper', 'Cobalt', 'Lime', 'Olive', 'Tomato', 'Ink', 'Sky', 'Gold', 'Lilac'];
 const FAST = ms('--fast');
 
@@ -22,9 +18,7 @@ const load = () => {
 const save = (name: string) => {
   try {
     localStorage.setItem(KEY, name.toLowerCase());
-  } catch {
-    // storage is blocked
-  }
+  } catch {}
 };
 
 const button = document.querySelector<HTMLButtonElement>('[data-palette-toggle]');
@@ -38,7 +32,6 @@ if (button) {
     button.setAttribute('aria-label', `Colours: ${palette}. Pick new ones at random`);
   };
 
-  // it nods and shuts its eyes, the colours change while they're shut, a beat, then it comes up and opens them
   button.addEventListener('click', async () => {
     if (busy) return;
     busy = true;
@@ -56,7 +49,7 @@ if (button) {
     await wait(FAST);
     busy = false;
   });
-  document.addEventListener('astro:after-swap', draw); // the router gives <html> the new page's attributes
+  document.addEventListener('astro:after-swap', draw);
 
   draw();
   button.dataset.ready = '';

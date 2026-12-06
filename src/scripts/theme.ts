@@ -1,13 +1,11 @@
-// The header's tools persist between pages (Page.astro), so this sets up once.
-
 import { DAY } from './daylight';
 
 type Mode = 'auto' | 'light' | 'dark';
 
 const MODES: Mode[] = ['auto', 'light', 'dark'];
 const NAMES: Record<Mode, string> = { auto: 'Auto', light: 'Light', dark: 'Dark' };
-const KEY = 'theme'; // in localStorage; Page.astro reads it too
-const LAP = 6.5; // radius of the sun's path, in viewBox units
+const KEY = 'theme';
+const LAP = 6.5;
 
 const format = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/St_Johns',
@@ -16,7 +14,6 @@ const format = new Intl.DateTimeFormat('en-US', {
   hourCycle: 'h23',
 });
 
-// 18.5 is 6:30 PM
 const hoursNow = () => {
   const parts = format.formatToParts(new Date());
   const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value ?? 0);
@@ -27,7 +24,6 @@ const isDay = (hours: number) => hours >= DAY.from && hours < DAY.to;
 
 const after = (mode: Mode) => MODES[(MODES.indexOf(mode) + 1) % MODES.length] ?? 'auto';
 
-// how far round its lap the sun is, in turns: 0 rising on the left, ¼ overhead, ½ setting on the right, ¾ underneath
 const lap = (hours: number) => {
   const day = DAY.to - DAY.from;
   if (isDay(hours)) return (hours - DAY.from) / day / 2;
@@ -46,9 +42,7 @@ const load = (): Mode => {
 const save = (mode: Mode) => {
   try {
     localStorage.setItem(KEY, mode);
-  } catch {
-    // storage is blocked
-  }
+  } catch {}
 };
 
 const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
@@ -77,8 +71,8 @@ if (button && sun) {
     save(mode);
     draw();
   });
-  document.addEventListener('astro:after-swap', draw); // the router gives <html> the new page's attributes, theme and all
-  setInterval(draw, 60_000); // Auto changes with the time
+  document.addEventListener('astro:after-swap', draw);
+  setInterval(draw, 60_000);
 
   draw();
   button.dataset.ready = '';

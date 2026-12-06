@@ -1,5 +1,3 @@
-// The header's tools persist between pages (Page.astro), so this sets up once.
-
 const ONLINE = { from: 8, to: 23 };
 const format = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/St_Johns',
@@ -40,7 +38,7 @@ if (clock && trigger && card) {
     trigger.setAttribute('aria-label', `Open clock, ${day}, ${time} in St. John's`);
     card.setAttribute('aria-label', `Close clock, ${day}, ${time} in St. John's, ${online ? 'online' : 'offline'}`);
 
-    setTimeout(tick, 1000 - (Date.now() % 1000)); // on the second
+    setTimeout(tick, 1000 - (Date.now() % 1000));
   };
 
   const show = (open: boolean) => {

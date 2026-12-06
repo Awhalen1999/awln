@@ -1,16 +1,11 @@
-// The Folio page's changelog: every release of the apps, newest first, read from the changelog worker
-// so it's current without a rebuild. It's fetched once, as soon as any page of the site loads, and kept across page
-// swaps, so by the time someone opens the Folio page it's already here and the page arrives whole.
-
 import { eachPage, ms } from './site';
 
 const FEED = 'https://changelog.awln.dev';
-const FIRST = 6; // releases shown before "Earlier"
-const SHOWN = 3; // changes shown before "N more"
+const FIRST = 6;
+const SHOWN = 3;
 
 type Release = { app: string; version: string; date: string; notes: string };
 
-// the feed's dates are plain days, so read them in UTC or they slip a day west of Greenwich
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
 
@@ -18,7 +13,6 @@ const THIS_YEAR = String(new Date().getFullYear());
 
 const listItem = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
 
-// if the feed is down the changelog stays empty, and the next visit to the page tries again
 const load = (): Promise<Release[]> =>
   fetch(FEED)
     .then((response) => response.json())
@@ -36,7 +30,6 @@ eachPage(() => {
   const older = veil?.querySelector('button');
   if (!changelog || !list || !template || !veil || !older) return;
 
-  // the showcase's titles carry each app's id, icon and name
   const names = new Map(
     [...document.querySelectorAll<HTMLElement>('.showcase .title[data-app]')].map((title) => [
       title.dataset.app,
@@ -50,7 +43,6 @@ eachPage(() => {
     const find = <T extends HTMLElement>(selector: string) => item.querySelector(selector) as T;
     const name = names.get(app) as HTMLElement;
     const title = name.textContent?.trim() ?? '';
-    // the first line leads and the rest are the changes, bulleted or not, minus headings like "In this release:"
     const [lead = '', ...changes] = notes
       .split('\n')
       .map((line) => line.trim().replace(/^- /, ''))
@@ -58,8 +50,7 @@ eachPage(() => {
     const hidden = changes.length - SHOWN;
 
     item.inert = i >= FIRST;
-    item.style.setProperty('--i', String(1 + Math.min(i, FIRST))); // after the switch
-    // its icon opens the app (below)
+    item.style.setProperty('--i', String(1 + Math.min(i, FIRST)));
     const logo = find<HTMLButtonElement>('.logo');
     (logo.firstElementChild as HTMLImageElement).src = (name.querySelector('img') as HTMLImageElement).src;
     logo.ariaLabel = `Show ${title}`;
@@ -67,7 +58,6 @@ eachPage(() => {
     find('.name').textContent = title;
     find('.version').textContent = version;
     find<HTMLTimeElement>('.date').dateTime = date;
-    // the year only on releases from before this one
     find('.date').textContent = format(date, {
       month: 'short',
       day: 'numeric',
@@ -108,7 +98,6 @@ eachPage(() => {
     });
   };
 
-  // unless the visitor has left the page before it arrives
   let here = true;
   feed ??= load();
   feed.then((releases) => here && render(releases));
@@ -117,11 +106,7 @@ eachPage(() => {
   };
 });
 
-// Opening an app: the switch's laptop or a release's icon unfolds a row of dots under the switch and
-// swaps the changelog for the showcase, the app's name and line over its device. One scroll, swipe or arrow key down
-// moves it into place under the dots, and up moves it back (the CSS). The switch's list, the open app's dot, the Folio
-// link or Escape goes back; another dot, a sideways swipe or the side arrow keys move between apps.
-const SWIPE = 40; // px of scroll that counts as one move
+const SWIPE = 40;
 
 eachPage(() => {
   const main = document.querySelector<HTMLElement>('main:has(> .apps)');
@@ -137,29 +122,26 @@ eachPage(() => {
   const ids = titles.map((title) => title.dataset.app);
   const names = titles.map((title) => title.querySelector('h2')?.textContent?.trim());
   const dots = [...row.querySelectorAll<HTMLButtonElement>('.dot')];
-  // each app's name and device, in order
-  const slides = [showcase.querySelectorAll<HTMLElement>('.title'), showcase.querySelectorAll<HTMLElement>('.device')];
+  const slides = [titles, [...showcase.querySelectorAll<HTMLElement>('.device')]];
   const swap = ms('--base');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
   const { signal } = controller;
-  let open = -1; // the app showing, or -1 for the changelog
-  let placed = false; // the app moved up into place
-  let timer = 0; // the changelog and the showcase trading places
-  let rewind = 0; // moving back from in place before folding the dots out
+  let open = -1;
+  let placed = false;
+  let timer = 0;
+  let rewind = 0;
 
-  // how far down the page the switch starts, which is how far everything moves to be in place
   const measure = () => main.style.setProperty('--travel', `${apps.offsetTop}px`);
   addEventListener('resize', measure, { signal });
   const settle = (to: boolean) => {
     if (open < 0 || to === placed) return;
-    clearTimeout(rewind); // moving back into place calls off a close on its way
+    clearTimeout(rewind);
     placed = to;
     measure();
     main.toggleAttribute('data-placed', placed);
   };
 
-  // the open app's name and device in place, the others waiting either side of it
   const place = () => {
     for (const group of slides) {
       group.forEach((slide, i) => {
@@ -183,10 +165,8 @@ eachPage(() => {
       dot.ariaLabel = i === open ? 'Back to all apps' : `Show ${names[i]}`;
     });
     place();
-    if (was >= 0 && open >= 0) return; // moving between apps: the names and devices slide
+    if (was >= 0 && open >= 0) return;
 
-    // opening or closing: the dots unfold or fold away, and the changelog and the showcase trade places. Focus on its way
-    // out with them moves to the open app's dot, or back to the switch's list
     const leaving = open < 0 ? showcase : changelog;
     const entering = open < 0 ? changelog : showcase;
     const lost = leaving.contains(document.activeElement) || row.contains(document.activeElement);
@@ -205,12 +185,11 @@ eachPage(() => {
     }, swap);
   };
 
-  // the way out plays the way in backwards: from the app in place, it moves back down first, then the dots unfold
   const close = () => {
     if (open < 0) return;
     const was = placed;
     settle(false);
-    if (was && !reduce.matches) rewind = window.setTimeout(() => go(-1), ms('--base'));
+    if (was && !reduce.matches) rewind = window.setTimeout(() => go(-1), swap);
     else go(-1);
   };
   const step = (by: number) => {
@@ -225,7 +204,6 @@ eachPage(() => {
     },
     { signal },
   );
-  // the releases arrive after this runs, so their icons are heard from the changelog
   changelog.addEventListener(
     'click',
     (event) => {
@@ -251,13 +229,10 @@ eachPage(() => {
     { signal },
   );
 
-  // one scroll makes one move: down into place, up out of it, sideways to the next app. Up and down only ever reach one
-  // of two places, so they answer at once, a turn mid-scroll included. Sideways, the rest of a swipe's momentum is held
-  // back so it can't carry on into another app, though a swipe the other way still goes through
   let dx = 0;
   let dy = 0;
   let last = 0;
-  let held = 0; // the sideways direction being held back
+  let held = 0;
   let holdUntil = 0;
   addEventListener(
     'wheel',

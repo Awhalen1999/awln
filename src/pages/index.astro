@@ -1,7 +1,6 @@
 ---
 import Page from '../layouts/Page.astro';
 
-// a lead (HTML, so it can hold a link), then a blurred filler: a note for anyone who inspects it
 const lines = [
   {
     lead: `Hey! I'm <a href="/connect" data-preview="/images/alex-preview.webp /images/alex-demo-1-preview.webp /images/alex-demo-2-preview.webp /images/alex-demo-3-preview.webp" data-preview-shape="square">Alex</a>`,
@@ -33,7 +32,6 @@ const lines = [
     <p class="intro enter">
       {
         lines.map(({ lead, filler }) => (
-          // no space between lead and filler: the filler brings its own space or punctuation
           <><span class="line"><span class="lead" set:html={lead} /><span class="filler" aria-hidden="true">{filler}</span></span>{' '}</>
         ))
       }
@@ -73,7 +71,7 @@ const lines = [
     aspect-ratio: 16 / 9;
     padding: 0;
     border: 0;
-    border-radius: var(--radius); /* for the focus ring */
+    border-radius: var(--radius);
     background: none;
     cursor: zoom-in;
   }
