@@ -10,19 +10,14 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 import { DAY } from '../scripts/daylight';
 import '../styles/global.css';
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const { title = 'Alex Whalen', description = 'Alex Whalen builds things on the internet.' } = Astro.props;
-
+const description = 'Alex Whalen builds things on the internet.';
 const tabs = [
   { href: '/', label: 'Gist' },
   { href: '/folio', label: 'Folio' },
   { href: '/connect', label: 'Connect' },
 ];
 const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const url = new URL(path, 'https://awln.dev');
 
 const updated = new Date();
 const zone = { timeZone: 'America/St_Johns' } as const;
@@ -43,8 +38,14 @@ const time = updated
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>Alex Whalen</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon-happy.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Alex Whalen" />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
     <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://changelog.awln.dev" crossorigin />
@@ -92,6 +93,7 @@ const time = updated
       }
     </script>
     <script>
+      import '../scripts/away';
       import '../scripts/clock';
       import '../scripts/copy';
       import '../scripts/nav';
