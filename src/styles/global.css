@@ -53,6 +53,57 @@
   color-scheme: dark;
 }
 
+/* the colour switcher's pairs (scripts/palette.ts), after lydialeiwang.com. Each is a pale and a deep colour; dark
+   swaps them. Paper, the default, is the site's own colours above. Lime, Tomato, Gold and Lilac's deep colours are a
+   shade darker than hers, so text clears 4.5:1 */
+:root:is(
+  [data-palette="cobalt"],
+  [data-palette="lime"],
+  [data-palette="olive"],
+  [data-palette="tomato"],
+  [data-palette="ink"],
+  [data-palette="sky"],
+  [data-palette="gold"],
+  [data-palette="lilac"]
+) {
+  --bg: light-dark(var(--pale), var(--deep));
+  --fg: light-dark(var(--deep), var(--pale));
+  --muted: color-mix(in srgb, var(--fg) 62%, var(--bg));
+  --tint: light-dark(color-mix(in srgb, var(--deep) 5%, transparent), color-mix(in srgb, var(--pale) 10%, transparent));
+}
+:root[data-palette="cobalt"] {
+  --pale: #f4f2f0;
+  --deep: #0625ee;
+}
+:root[data-palette="lime"] {
+  --pale: #e3fe8b;
+  --deep: #6568a1;
+}
+:root[data-palette="olive"] {
+  --pale: #e8e2d8;
+  --deep: #41431b;
+}
+:root[data-palette="tomato"] {
+  --pale: #f4463d;
+  --deep: #1a1617;
+}
+:root[data-palette="ink"] {
+  --pale: #f6f1de;
+  --deep: #3e3f5b;
+}
+:root[data-palette="sky"] {
+  --pale: #7bd3ff;
+  --deep: #3d000f;
+}
+:root[data-palette="gold"] {
+  --pale: #f9f8f6;
+  --deep: #7e7046;
+}
+:root[data-palette="lilac"] {
+  --pale: #d3b7fa;
+  --deep: #4f4f4f;
+}
+
 @font-face {
   font-family: "ABC Diatype";
   src: url("../assets/fonts/ABCDiatype-Regular.woff2") format("woff2");

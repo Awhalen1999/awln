@@ -5,6 +5,7 @@ import medium from '../assets/fonts/ABCDiatype-Medium.woff2?url';
 import regular from '../assets/fonts/ABCDiatype-Regular.woff2?url';
 import Signature from '../assets/signature.svg';
 import Clock from '../components/Clock.astro';
+import Palette from '../components/Palette.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { DAY } from '../scripts/daylight';
 import '../styles/global.css';
@@ -49,11 +50,13 @@ const time = updated
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
     <!-- the changelog feed, which scripts/folio.ts fetches as the site loads: connect to it early -->
     <link rel="preconnect" href="https://changelog.awln.dev" crossorigin />
-    <!-- sets the theme before the first paint, so it never flashes the wrong one -->
+    <!-- sets the theme and colours before the first paint, so it never flashes the wrong ones -->
     <script is:inline define:vars={{ DAY }}>
       let mode = 'auto';
+      let palette = 'paper';
       try {
         mode = localStorage.getItem('theme') ?? 'auto';
+        palette = localStorage.getItem('palette') ?? 'paper';
       } catch {
         // storage is blocked
       }
@@ -61,6 +64,7 @@ const time = updated
       const hour = Number(format.format(new Date()));
       const day = hour >= DAY.from && hour < DAY.to;
       document.documentElement.dataset.theme = mode === 'light' || (mode !== 'dark' && day) ? 'light' : 'dark';
+      document.documentElement.dataset.palette = palette;
     </script>
     <ClientRouter />
   </head>
@@ -71,7 +75,7 @@ const time = updated
           <img src={photo.src} alt="" width="32" height="32" />
           <span class="badge" aria-hidden="true"></span>
         </span>
-        <!-- kept between pages, so the clock keeps ticking --><div class="tools" transition:persist><Clock /><ThemeToggle /></div>
+        <!-- kept between pages, so the clock keeps ticking --><div class="tools" transition:persist><Clock /><Palette /><ThemeToggle /></div>
       </div>
       <div class="who">
         <h1>Alex Whalen</h1>
@@ -98,6 +102,7 @@ const time = updated
       import '../scripts/clock';
       import '../scripts/copy';
       import '../scripts/nav';
+      import '../scripts/palette';
       import '../scripts/preview';
       import '../scripts/signature';
       import '../scripts/theme';

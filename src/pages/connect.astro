@@ -25,6 +25,18 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
     preview: '/images/jackharrhy-preview.webp',
   },
   {
+    name: 'Ethan',
+    url: 'https://ethandenny.dev',
+    icon: '/images/ethandenny-icon.svg', // his favicon, the wizard emoji, on his site's white
+    preview: '/images/ethandenny-preview.webp',
+  },
+  {
+    name: 'Mitch',
+    url: 'https://mitchellhynes.com',
+    icon: '/images/mitchellhynes-icon.webp',
+    preview: '/images/mitchellhynes-preview.webp',
+  },
+  {
     name: 'Mahin',
     url: 'https://msindhwani.dev',
     icon: '/images/msindhwani-icon.webp',
@@ -78,11 +90,11 @@ const friends: { name: string; url: string; icon?: string; preview?: string }[] 
   /* a friend's site icon, a little taller than the text and rimmed as the Folio's are */
   .icon {
     display: inline-block;
-    width: 1.1em;
-    height: 1.1em;
+    width: 1.3em;
+    height: 1.3em;
     margin-right: 0.35em;
     border-radius: 50%;
-    vertical-align: -0.2em;
+    vertical-align: -0.3em; /* centred on the capitals, as before */
     box-shadow: 0 0 0 1px var(--hairline);
   }
 

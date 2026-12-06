@@ -28,6 +28,10 @@
     --second-hand: #ff3b30;
     position: relative;
   }
+  /* red on red, so on Tomato the hand takes the ink */
+  :global(:root[data-palette='tomato']) .clock {
+    --second-hand: var(--fg);
+  }
   .clock:not([data-ready]) {
     visibility: hidden; /* blank until the script has the time */
   }
