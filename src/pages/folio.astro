@@ -7,6 +7,7 @@ const apps = [
     name: 'Koi',
     device: 'mac',
     line: 'The best parts of every browser, with the bad parts fixed.',
+    video: '/videos/koi-demo.mp4',
   },
   {
     id: 'kaboodle',
@@ -19,6 +20,7 @@ const apps = [
     name: 'MergeMole',
     device: 'mac',
     line: 'Your pull requests, triaged in the menu bar by on-device AI.',
+    video: '/videos/mergemole-demo-glass.mp4',
   },
 ];
 ---
@@ -88,11 +90,11 @@ const apps = [
       </div>
       <div class="stage">
         {
-          apps.map(({ id, device }) =>
+          apps.map(({ id, device, video }) =>
             device === 'mac' ? (
               <div class="device mac" data-app={id} aria-hidden="true">
                 <div class="lid">
-                  <div class="screen" />
+                  {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : <div class="screen" />}
                 </div>
                 <div class="base" />
               </div>

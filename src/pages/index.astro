@@ -21,7 +21,7 @@ const lines = [
     filler: ' Unless there is! You might as well find out. There’s only one more piece now.',
   },
   {
-    lead: 'Come <a href="/connect">say hi<span class="wave" aria-hidden="true">👋</span></a> if you want to chat',
+    lead: 'Come <a href="/connect">say hi</a> if you want to chat',
     filler: ' Okay fine, there is a secret. My credit card number is 4532 991...',
   },
 ];
@@ -36,12 +36,14 @@ const lines = [
         ))
       }
     </p>
+    {/*
     <button class="reel" data-zoom aria-label="Expand preview">
       <span class="zoom-card">
         <img src="/images/koi-screen.webp" alt="" data-active />
         <img src="/images/merge-mole-screen.webp" alt="" />
       </span>
     </button>
+    */}
   </main>
 </Page>
 
@@ -67,41 +69,6 @@ const lines = [
       white-space: nowrap;
     }
   }
-  .lead :global(.wave) {
-    display: inline-block;
-    width: 0;
-    font-size: 0.8em;
-    opacity: 0;
-    transform-origin: 70% 90%;
-    transition: opacity var(--base);
-  }
-  .lead :global(a:is(:hover, :focus-visible) .wave) {
-    width: 1.15em;
-    margin-left: 0.2em;
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .lead :global(.wave) {
-      transition:
-        width var(--base) var(--ease-out),
-        margin var(--base) var(--ease-out),
-        opacity var(--base);
-    }
-    .lead :global(a:is(:hover, :focus-visible) .wave) {
-      animation: wave 0.9s ease-in-out;
-    }
-  }
-  @keyframes wave {
-    20%,
-    60% {
-      rotate: 16deg;
-    }
-    40%,
-    80% {
-      rotate: -6deg;
-    }
-  }
-
   .reel {
     display: block;
     width: 100%;
@@ -122,9 +89,11 @@ const lines = [
     width: 100%;
     height: 100%;
     opacity: 0;
-    transition: opacity var(--slow);
+    transition: opacity 0s var(--slow);
   }
   .reel img[data-active] {
+    z-index: 1;
     opacity: 1;
+    transition: opacity var(--slow);
   }
 </style>
