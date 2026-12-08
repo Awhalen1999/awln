@@ -115,8 +115,9 @@ eachPage(() => {
   const showcase = main?.querySelector<HTMLElement>('.showcase');
   const back = main?.querySelector<HTMLButtonElement>('.back');
   const row = apps?.querySelector<HTMLElement>(':scope > .fold');
-  const [toList, toApps] = apps?.querySelectorAll<HTMLButtonElement>('.view') ?? [];
-  if (!main || !apps || !row || !toList || !toApps || !changelog || !showcase || !back) return;
+  const [toApps, toList] = apps?.querySelectorAll<HTMLButtonElement>('.view') ?? [];
+  const [left, right] = row?.querySelectorAll<HTMLButtonElement>('.step') ?? [];
+  if (!main || !apps || !row || !toList || !toApps || !left || !right || !changelog || !showcase || !back) return;
 
   const titles = [...showcase.querySelectorAll<HTMLElement>('.title')];
   const ids = titles.map((title) => title.dataset.app);
@@ -127,7 +128,7 @@ eachPage(() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
   const { signal } = controller;
-  let open = -1;
+  let open = 0;
   let placed = false;
   let timer = 0;
   let rewind = 0;
@@ -162,8 +163,10 @@ eachPage(() => {
     toApps.ariaPressed = String(open >= 0);
     dots.forEach((dot, i) => {
       dot.toggleAttribute('aria-current', i === open);
-      dot.ariaLabel = i === open ? 'Back to all apps' : `Show ${names[i]}`;
+      dot.ariaLabel = i === open ? 'Show changelog' : `Show ${names[i]}`;
     });
+    left.disabled = open <= 0;
+    right.disabled = open >= names.length - 1;
     place();
     if (was >= 0 && open >= 0) return;
 
@@ -215,12 +218,14 @@ eachPage(() => {
   dots.forEach((dot, i) => {
     dot.addEventListener('click', () => (open === i ? close() : go(i)), { signal });
   });
-  back.addEventListener('click', close, { signal });
+  left.addEventListener('click', () => step(-1), { signal });
+  right.addEventListener('click', () => step(1), { signal });
+  back.addEventListener('click', () => settle(false), { signal });
   addEventListener(
     'keydown',
     (event) => {
       if (open < 0 || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape') settle(false);
       if (event.key === 'ArrowRight') step(1);
       if (event.key === 'ArrowLeft') step(-1);
       if (event.key === 'ArrowDown' || event.key === 'PageDown') settle(true);

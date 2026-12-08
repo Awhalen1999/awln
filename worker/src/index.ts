@@ -6,6 +6,9 @@ interface Env {
   ASC_PRIVATE_KEY: string;
 }
 
+// todo connect red thread
+// todo connect cod
+
 const FEEDS = [
   { app: 'koi', name: 'Koi', url: 'https://update.koi.surf/changelog.json' },
   { app: 'mergemole', name: 'MergeMole', url: 'https://downloads.mergemole.app/changelog.json' },

@@ -6,46 +6,62 @@ const apps = [
     id: 'koi',
     name: 'Koi',
     device: 'mac',
-    line: 'The best parts of every browser, with the bad parts fixed.',
+    line: 'I got tired of my browser, so I made my own. Koi keeps the parts I liked from every browser I’ve used and fixes the ones that bugged me.',
     video: '/videos/koi-demo.mp4',
+  },
+  {
+    id: 'cod',
+    name: 'Cod',
+    device: 'mac',
+    line: 'Every database client I tried was either cluttered or kept pushing upgrades. I wanted a clean native one that also lets my agents work with my databases safely.',
   },
   {
     id: 'kaboodle',
     name: 'Kaboodle',
     device: 'phone',
-    line: 'Personalized packing lists for every trip.',
+    line: 'Packing for a trip always stressed me out. I wanted an app that knew where I was going and what I’d be doing, and built the list for me.',
+    video: '/videos/kaboodle-demo.mp4',
   },
   {
     id: 'mergemole',
     name: 'MergeMole',
     device: 'mac',
-    line: 'Your pull requests, triaged in the menu bar by on-device AI.',
+    line: 'Pull requests waiting on me were scattered across repos, and I never knew which to open first. So I made something that sorts them in my menu bar.',
     video: '/videos/mergemole-demo-glass.mp4',
+  },
+  {
+    id: 'red-thread',
+    name: 'Red Thread',
+    device: 'phone',
   },
 ];
 ---
 
 <Page>
-  <main>
+  <main data-open>
     <div class="apps">
       <div class="bar enter">
         <div class="views">
-          <button class="view" type="button" aria-label="Changelog" aria-pressed="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h7.5M6 8h7.5M6 12h7.5"></path><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01"></path></svg>
-          </button>
-          <button class="view" type="button" aria-label="Apps" aria-pressed="false">
+          <button class="view" type="button" aria-label="Apps" aria-pressed="true">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="10" height="7" rx="1.2"></rect><path d="M1.5 12.5h13"></path></svg>
+          </button>
+          <button class="view" type="button" aria-label="Changelog" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h7.5M6 8h7.5M6 12h7.5"></path><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01"></path></svg>
           </button>
         </div>
       </div>
-      <div class="fold" inert>
+      <div class="fold">
         <div>
-          <div class="dots">{apps.map(({ name }) => <button class="dot" type="button" aria-label={`Show ${name}`}></button>)}</div>
+          <div class="dots">
+            <button class="step" type="button" aria-label="Previous app" disabled><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2.5 3.5 5 6 7.5"></path></svg></button>
+            {apps.map(({ name }, i) => <button class="dot" type="button" aria-label={i ? `Show ${name}` : 'Show changelog'} aria-current={i ? undefined : 'true'}></button>)}
+            <button class="step" type="button" aria-label="Next app"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5 6.5 5 4 7.5"></path></svg></button>
+          </div>
         </div>
       </div>
     </div>
 
-    <section class="changelog" aria-label="Changelog">
+    <section class="changelog" aria-label="Changelog" hidden>
       <ol class="releases"></ol>
       <div class="veil" inert>
         <span style="--blur: 1px; --from: 80%; --to: 100%"></span>
@@ -74,33 +90,33 @@ const apps = [
       </template>
     </section>
 
-    <section class="showcase enter" aria-label="Apps" hidden>
+    <section class="showcase enter" aria-label="Apps">
       <div class="titles">
         {
-          apps.map(({ id, name, line }) => (
-            <div class="title" data-app={id}>
+          apps.map(({ id, name, line }, i) => (
+            <div class="title" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
               <h2>
-                <img src={`/images/icons/${id}.webp`} alt="" width="26" height="26" />
+                <img src={`/images/icons/${id}.webp`} alt="" width="22" height="22" />
                 {name}
               </h2>
-              <p>{line}</p>
+              {line && <p>{line}</p>}
             </div>
           ))
         }
       </div>
       <div class="stage">
         {
-          apps.map(({ id, device, video }) =>
+          apps.map(({ id, device, video }, i) =>
             device === 'mac' ? (
-              <div class="device mac" data-app={id} aria-hidden="true">
+              <div class="device mac" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
                 <div class="lid">
                   {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : <div class="screen" />}
                 </div>
                 <div class="base" />
               </div>
             ) : (
-              <div class="device phone" data-app={id} aria-hidden="true">
-                <div class="screen" />
+              <div class="device phone" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
+                {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : <div class="screen" />}
               </div>
             ),
           )
@@ -198,6 +214,28 @@ const apps = [
   .dot:hover {
     background: var(--muted-hover);
   }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-inline: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color var(--fast),
+      opacity var(--fast);
+  }
+  .step:hover {
+    color: var(--muted-hover);
+  }
+  .step:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
   :global(html:has(main[data-open])) {
     overflow: hidden;
     overscroll-behavior: none;
@@ -281,7 +319,7 @@ const apps = [
     font-weight: 500;
   }
   .title img {
-    border-radius: 7px;
+    border-radius: 6px;
     box-shadow: 0 0 0 1px var(--hairline);
   }
   .title p {
@@ -321,7 +359,7 @@ const apps = [
       visibility var(--base),
       color var(--fast);
   }
-  main[data-open] .back {
+  main[data-placed] .back {
     opacity: 1;
     visibility: visible;
   }
@@ -432,6 +470,9 @@ const apps = [
     border-radius: 999px;
     background: #000;
   }
+  .phone:has(video)::before {
+    content: none;
+  }
   .screen {
     display: block;
     width: 100%;
@@ -516,7 +557,7 @@ const apps = [
     }
   }
 
-  h2 {
+  .release h2 {
     display: flex;
     align-items: baseline;
     gap: 6px;
