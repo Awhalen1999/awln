@@ -77,9 +77,6 @@
   [data-palette="lime"],
   [data-palette="olive"],
   [data-palette="tomato"],
-  [data-palette="ink"],
-  [data-palette="sky"],
-  [data-palette="gold"],
   [data-palette="lilac"]
 ) {
   --bg: light-dark(var(--pale), var(--deep));
@@ -102,18 +99,6 @@
 :root[data-palette="tomato"] {
   --pale: #f4463d;
   --deep: #1a1617;
-}
-:root[data-palette="ink"] {
-  --pale: #f6f1de;
-  --deep: #3e3f5b;
-}
-:root[data-palette="sky"] {
-  --pale: #7bd3ff;
-  --deep: #3d000f;
-}
-:root[data-palette="gold"] {
-  --pale: #f9f8f6;
-  --deep: #7e7046;
 }
 :root[data-palette="lilac"] {
   --pale: #d3b7fa;

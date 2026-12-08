@@ -1,7 +1,7 @@
 import { ms } from './site';
 
 const KEY = 'palette';
-const PALETTES = ['Paper', 'Cobalt', 'Lime', 'Olive', 'Tomato', 'Ink', 'Sky', 'Gold', 'Lilac'];
+const PALETTES = ['Paper', 'Cobalt', 'Lime', 'Olive', 'Tomato', 'Lilac'];
 const FAST = ms('--fast');
 
 const load = () => {
