@@ -153,7 +153,7 @@ eachPage(() => {
       });
     }
     for (const [i, video] of videos.entries()) {
-      if (!video) continue;
+      if (!video || video === document.pictureInPictureElement) continue;
       if (i !== open) {
         video.pause();
         continue;
@@ -244,6 +244,23 @@ eachPage(() => {
     },
     { signal },
   );
+
+  for (const pop of showcase.querySelectorAll<HTMLButtonElement>('.pop')) {
+    const video = pop.parentElement?.querySelector('video');
+    if (!video || !document.pictureInPictureEnabled) {
+      pop.remove();
+      continue;
+    }
+    pop.addEventListener('click', () => video.requestPictureInPicture().catch(() => {}), { signal });
+    video.addEventListener(
+      'leavepictureinpicture',
+      () => {
+        if (videos.indexOf(video) === open) video.play().catch(() => {});
+        else video.pause();
+      },
+      { signal },
+    );
+  }
 
   let dx = 0;
   let dy = 0;

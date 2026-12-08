@@ -125,19 +125,21 @@ const apps = [
         {
           apps.map(({ id, device, video, images }, i) =>
             device === 'mac' ? (
-              <div class="device mac" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
+              <div class="device mac" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
                 <div class="lid">
-                  {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline /> : <div class="screen" />}
+                  {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline aria-hidden="true" /> : <div class="screen" />}
+                  {video && <button class="pop" type="button" aria-label="Pop out video"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5"></rect><rect x="7" y="6.75" width="3" height="2" rx="0.5" fill="currentColor"></rect></svg></button>}
                 </div>
                 <div class="base" />
               </div>
             ) : (
-              <div class="device phone" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
-                {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline /> : images ? (
+              <div class="device phone" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
+                {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline aria-hidden="true" /> : images ? (
                   <div class="screen reel">
                     {images.map((src, j) => <img src={src} alt="" data-active={j === 0 || undefined} />)}
                   </div>
                 ) : <div class="screen" />}
+                {video && <button class="pop" type="button" aria-label="Pop out video"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5"></rect><rect x="7" y="6.75" width="3" height="2" rx="0.5" fill="currentColor"></rect></svg></button>}
               </div>
             ),
           )
@@ -512,6 +514,41 @@ const apps = [
   .reel {
     position: relative;
     overflow: hidden;
+  }
+  .pop {
+    position: absolute;
+    right: calc(var(--w) * 0.015 + var(--gutter));
+    bottom: calc(var(--w) * 0.015 + var(--gutter));
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--block);
+    height: var(--block);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: rgb(0 0 0 / 0.5);
+    color: #fff;
+    cursor: pointer;
+    transition:
+      opacity var(--fast),
+      background var(--fast);
+  }
+  .phone .pop {
+    right: calc(var(--w) * 0.033 + var(--gap));
+    bottom: calc(var(--w) * 0.033 + var(--gap));
+  }
+  .pop:hover {
+    background: rgb(0 0 0 / 0.7);
+  }
+  @media (hover: hover) {
+    .pop {
+      opacity: 0;
+    }
+    .device:hover .pop,
+    .pop:focus-visible {
+      opacity: 1;
+    }
   }
   .reel img {
     position: absolute;
