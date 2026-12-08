@@ -2,7 +2,7 @@
   color-scheme: light dark;
   --bg: light-dark(#f9f5f5, #000);
   --fg: light-dark(#131517, #fff);
-  --muted: light-dark(#969696, #a1a1aa);
+  --muted: light-dark(#808080, #a1a1aa);
   --muted-hover: color-mix(in srgb, var(--muted), var(--fg) 35%);
   --online: #34c759;
 
@@ -13,6 +13,7 @@
   --leading: 1.35;
 
   --tight: 4px;
+  --snug: 8px;
   --gap: 24px;
   --block: 32px;
   --group: 48px;
