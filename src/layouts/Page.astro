@@ -87,6 +87,7 @@ const time = updated
       <p>Last updated <a href={onThisDay} target="_blank" data-underline="none"><time datetime={updated.toISOString()}>{date}</time></a> at {time}</p>
       <button class="top" type="button" aria-label="Back to top"><Signature class="signature" aria-hidden="true" /></button>
     </footer>
+    <img class="sprite" src="/images/me.png" alt="" width="96" height="96" />
     <script is:inline data-astro-rerun>
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (const video of document.querySelectorAll('video')) video.pause();
@@ -130,7 +131,7 @@ const time = updated
     align-items: center;
     justify-self: stretch;
   }
-  img {
+  .avatar img {
     display: block;
     border-radius: 50%;
   }
@@ -212,5 +213,28 @@ const time = updated
     background: none;
     color: inherit;
     cursor: pointer;
+  }
+  .sprite {
+    position: fixed;
+    right: var(--group);
+    bottom: 0;
+    z-index: 10;
+    image-rendering: pixelated;
+    pointer-events: none;
+    translate: 0 100%;
+    transition: translate var(--slow) var(--ease-out);
+  }
+  body:has(.avatar:hover) .sprite {
+    translate: 0 var(--snug);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sprite {
+      translate: 0 var(--snug);
+      opacity: 0;
+      transition: opacity var(--base);
+    }
+    body:has(.avatar:hover) .sprite {
+      opacity: 1;
+    }
   }
 </style>
