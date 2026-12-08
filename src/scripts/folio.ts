@@ -123,7 +123,9 @@ eachPage(() => {
   const ids = titles.map((title) => title.dataset.app);
   const names = titles.map((title) => title.querySelector('h2')?.textContent?.trim());
   const dots = [...row.querySelectorAll<HTMLButtonElement>('.dot')];
-  const slides = [titles, [...showcase.querySelectorAll<HTMLElement>('.device')]];
+  const devices = [...showcase.querySelectorAll<HTMLElement>('.device')];
+  const slides = [titles, devices];
+  const videos = devices.map((device) => device.querySelector('video'));
   const swap = ms('--base');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const controller = new AbortController();
@@ -149,6 +151,15 @@ eachPage(() => {
         slide.dataset.pos = i < open ? 'before' : i > open ? 'after' : 'current';
         slide.inert = i !== open;
       });
+    }
+    for (const [i, video] of videos.entries()) {
+      if (!video) continue;
+      if (i !== open) {
+        video.pause();
+        continue;
+      }
+      video.currentTime = 0;
+      video.play().catch(() => {});
     }
   };
 

@@ -8,6 +8,7 @@ const apps = [
     device: 'mac',
     line: 'I got tired of my browser, so I made my own. Koi keeps the parts I liked from every browser I’ve used and fixes the ones that bugged me.',
     video: '/videos/koi-demo.mp4',
+    site: 'https://koi.surf',
   },
   {
     id: 'cod',
@@ -22,6 +23,7 @@ const apps = [
     device: 'phone',
     line: 'Packing for a trip always stressed me out. I wanted an app that knew where I was going and what I’d be doing, and built the list for me.',
     video: '/videos/kaboodle-demo.mp4',
+    site: 'https://kaboodle.awln.dev',
   },
   {
     id: 'mergemole',
@@ -29,13 +31,19 @@ const apps = [
     device: 'mac',
     line: 'Pull requests waiting on me were scattered across repos, and I never knew which to open first. So I made something that sorts them in my menu bar.',
     video: '/videos/mergemole-demo-glass.mp4',
+    site: 'https://mergemole.app',
   },
   {
     id: 'red-thread',
     name: 'Red Thread',
     device: 'phone',
     line: 'Goal trackers only work if you remember to open them. I wanted one you set up once that tracks itself through Health, Screen Time and location, with widgets for anything it can’t see.',
-    image: '/images/red-thread-screen.webp',
+    images: [
+      '/images/red-thread-1.webp',
+      '/images/red-thread-4.webp',
+      '/images/red-thread-3.webp',
+      '/images/red-thread-2.webp',
+    ],
   },
 ];
 ---
@@ -96,30 +104,39 @@ const apps = [
     <section class="showcase enter" aria-label="Apps">
       <div class="titles">
         {
-          apps.map(({ id, name, line }, i) => (
+          apps.map(({ id, name, line, site }, i) => (
             <div class="title" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
               <h2>
                 <img src={`/images/icons/${id}.webp`} alt="" width="22" height="22" />
                 {name}
               </h2>
               {line && <p>{line}</p>}
+              {site && (
+                <a class="site" href={site} target="_blank">
+                  {new URL(site).host}
+                </a>
+              )}
             </div>
           ))
         }
       </div>
       <div class="stage">
         {
-          apps.map(({ id, device, video, image }, i) =>
+          apps.map(({ id, device, video, images }, i) =>
             device === 'mac' ? (
               <div class="device mac" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
                 <div class="lid">
-                  {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : <div class="screen" />}
+                  {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline /> : <div class="screen" />}
                 </div>
                 <div class="base" />
               </div>
             ) : (
               <div class="device phone" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
-                {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : image ? <img class="screen" src={image} alt="" /> : <div class="screen" />}
+                {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline /> : images ? (
+                  <div class="screen reel">
+                    {images.map((src, j) => <img src={src} alt="" data-active={j === 0 || undefined} />)}
+                  </div>
+                ) : <div class="screen" />}
               </div>
             ),
           )
@@ -329,6 +346,17 @@ const apps = [
     color: var(--muted);
     text-wrap: balance;
   }
+  .site {
+    margin-top: var(--tight);
+    color: var(--muted);
+    transition:
+      color var(--fast),
+      text-decoration-color var(--fast);
+  }
+  .site:hover {
+    color: var(--muted-hover);
+    text-decoration-color: var(--muted-hover);
+  }
 
   .stage {
     width: 100vw;
@@ -482,7 +510,7 @@ const apps = [
     aspect-ratio: 16 / 10;
     border-radius: calc(var(--w) * 0.0125);
   }
-  div.screen {
+  div.screen:empty {
     background: repeating-linear-gradient(
       -45deg,
       light-dark(#ececf0, #1c1c1f) 0 14px,
@@ -493,6 +521,20 @@ const apps = [
     aspect-ratio: 600 / 1304;
     object-fit: cover;
     border-radius: calc(var(--w) * 0.147);
+  }
+  .reel {
+    position: relative;
+    overflow: hidden;
+  }
+  .reel img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .reel img[data-active] {
+    opacity: 1;
   }
 
   .fold {
