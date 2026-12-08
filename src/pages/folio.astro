@@ -108,14 +108,15 @@ const apps = [
             <div class="title" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
               <h2>
                 <img src={`/images/icons/${id}.webp`} alt="" width="28" height="28" />
-                {name}
+                {site ? (
+                  <a href={site} target="_blank">
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
               </h2>
               {line && <p>{line}</p>}
-              {site && (
-                <a class="site" href={site} target="_blank">
-                  {new URL(site).host}
-                </a>
-              )}
             </div>
           ))
         }
@@ -342,17 +343,6 @@ const apps = [
   .title p {
     color: var(--muted);
     text-wrap: balance;
-  }
-  .site {
-    margin-top: var(--tight);
-    color: var(--muted);
-    transition:
-      color var(--fast),
-      text-decoration-color var(--fast);
-  }
-  .site:hover {
-    color: var(--muted-hover);
-    text-decoration-color: var(--muted-hover);
   }
 
   .stage {
