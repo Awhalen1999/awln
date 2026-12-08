@@ -172,7 +172,7 @@ const apps = [
   }
   .views {
     display: flex;
-    gap: 2px;
+    gap: var(--tight);
   }
   .view {
     display: grid;
@@ -204,7 +204,7 @@ const apps = [
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 12px;
+    gap: var(--gutter);
     height: var(--dots);
   }
   .dot {
@@ -239,7 +239,7 @@ const apps = [
     place-items: center;
     width: 24px;
     height: 24px;
-    margin-inline: 4px;
+    margin-inline: var(--tight);
     padding: 0;
     border: 0;
     background: none;
@@ -330,7 +330,7 @@ const apps = [
   .title h2 {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--tight);
     margin: 0;
     font: inherit;
     font-weight: 500;
@@ -372,7 +372,7 @@ const apps = [
     z-index: 3;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--tight);
     padding: 0;
     border: 0;
     background: none;
@@ -565,12 +565,12 @@ const apps = [
   .release {
     display: grid;
     justify-items: start;
-    gap: 6px;
+    gap: var(--tight);
     padding-bottom: var(--group);
   }
 
   .logo {
-    margin-bottom: 6px;
+    margin-bottom: var(--tight);
     padding: 0;
     border: 0;
     border-radius: 8px;
@@ -605,7 +605,7 @@ const apps = [
   .release h2 {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--tight);
     justify-self: stretch;
     margin: 0;
     font: inherit;
@@ -631,17 +631,17 @@ const apps = [
   }
   .changes {
     display: grid;
-    gap: 4px;
-    margin: 6px 0 0;
-    padding: 0 0 0 16px;
+    gap: var(--tight);
+    margin: var(--tight) 0 0;
+    padding: 0 0 0 var(--gutter);
     list-style: none;
     color: var(--muted);
   }
   .rest .changes {
-    margin-top: 4px;
+    margin-top: var(--tight);
   }
   .rest {
-    margin-top: -6px;
+    margin-top: calc(var(--tight) * -1);
   }
   .changes > :global(li) {
     position: relative;
@@ -649,7 +649,7 @@ const apps = [
   .changes > :global(li)::before {
     content: "";
     position: absolute;
-    left: -16px;
+    left: calc(var(--gutter) * -1);
     top: calc(0.8em - 0.75px);
     width: 6px;
     height: 1.5px;
@@ -662,7 +662,7 @@ const apps = [
   .older {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--tight);
     padding: 0;
     border: 0;
     background: none;
@@ -672,7 +672,7 @@ const apps = [
     transition: color var(--fast);
   }
   .more {
-    margin-top: 6px;
+    margin-top: var(--tight);
   }
   .more svg {
     transition: rotate var(--slow) var(--ease-out);

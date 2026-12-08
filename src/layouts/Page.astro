@@ -116,7 +116,7 @@ const time = updated
     min-height: 100svh;
     max-width: calc(var(--col) + 2 * var(--gutter));
     margin-inline: auto;
-    padding: var(--page) var(--gutter);
+    padding: var(--page) var(--gutter) var(--block);
   }
 
   header {
@@ -154,7 +154,7 @@ const time = updated
   .tools {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--gutter);
   }
   .who {
     display: grid;
@@ -198,7 +198,6 @@ const time = updated
     align-items: end;
     gap: var(--gap);
     margin-top: auto;
-    padding-top: calc(var(--page) - var(--group));
     color: var(--muted);
   }
   footer a {
