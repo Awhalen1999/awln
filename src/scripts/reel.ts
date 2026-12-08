@@ -9,7 +9,6 @@ eachPage(() => {
     const slides = reel.querySelectorAll('img');
     let shown = 0;
     return window.setInterval(() => {
-      if (reel.ariaExpanded === 'true') return;
       shown = (shown + 1) % slides.length;
       for (const [i, slide] of slides.entries()) slide.toggleAttribute('data-active', i === shown);
     }, HOLD);

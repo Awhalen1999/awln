@@ -36,23 +36,10 @@ const lines = [
         ))
       }
     </p>
-    {/*
-    <button class="reel" data-zoom aria-label="Expand preview">
-      <span class="zoom-card">
-        <img src="/images/koi-screen.webp" alt="" data-active />
-        <img src="/images/merge-mole-screen.webp" alt="" />
-      </span>
-    </button>
-    */}
   </main>
 </Page>
 
 <style>
-  main {
-    display: grid;
-    gap: var(--group);
-  }
-
   .intro {
     text-align: center;
   }
@@ -68,32 +55,5 @@ const lines = [
     .lead {
       white-space: nowrap;
     }
-  }
-  .reel {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius);
-    background: none;
-    cursor: zoom-in;
-  }
-  .reel .zoom-card {
-    width: 100%;
-    height: 100%;
-  }
-  .reel img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0s var(--slow);
-  }
-  .reel img[data-active] {
-    z-index: 1;
-    opacity: 1;
-    transition: opacity var(--slow);
   }
 </style>

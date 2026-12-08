@@ -153,9 +153,18 @@ a[data-underline="none"] {
   text-decoration: none;
 }
 
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 :focus-visible {
   outline: var(--stroke) solid var(--fg);
-  outline-offset: 4px;
+  outline-offset: var(--tight);
 }
 
 .intro {
@@ -175,7 +184,7 @@ a[data-underline="none"] {
 }
 @keyframes rise {
   from {
-    translate: 0 16px;
+    translate: 0 var(--gutter);
   }
 }
 
@@ -239,52 +248,6 @@ a[data-underline="none"] {
 }
 .preview img[data-active] {
   opacity: 1;
-}
-
-.zoom-card {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: var(--radius);
-}
-.zoom-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border: var(--zoom-border-width, 1px) solid var(--hairline);
-  border-radius: inherit;
-  pointer-events: none;
-  transition: border-width var(--zoom-time, var(--slow)) var(--zoom-ease, var(--ease-out));
-}
-.zoom-card.zoomed {
-  position: fixed;
-  z-index: 20;
-  will-change: top, left, width, height, transform;
-}
-.zoom-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 19;
-  background: light-dark(rgb(0 0 0 / 0.15), rgb(0 0 0 / 0.42));
-  backdrop-filter: blur(2px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--base);
-}
-.zoom-backdrop[data-open] {
-  opacity: 1;
-  pointer-events: auto;
-}
-html.zoom-active,
-html.zoom-active * {
-  cursor: zoom-out;
-}
-html.zoom-active,
-html.zoom-active body {
-  overscroll-behavior: none;
-  touch-action: none;
 }
 
 .signature {

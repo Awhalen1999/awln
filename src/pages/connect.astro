@@ -97,7 +97,7 @@ const friends: { name: string; url: string; icon: string; emoji?: boolean; previ
     overflow: hidden;
     border-radius: 50%;
     background: light-dark(#fff, #000);
-    box-shadow: 0 0 0 2.5px var(--bg);
+    box-shadow: 0 0 0 var(--stroke) var(--bg);
     transition: translate var(--slow) var(--ease-out);
   }
   .face + .face {
@@ -169,6 +169,9 @@ const friends: { name: string; url: string; icon: string; emoji?: boolean; previ
     }
     .face {
       transition: none;
+    }
+    .face:hover {
+      translate: none;
     }
   }
 </style>

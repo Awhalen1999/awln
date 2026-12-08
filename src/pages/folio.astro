@@ -116,7 +116,7 @@ const apps = [
                   name
                 )}
               </h2>
-              {line && <p>{line}</p>}
+              <p>{line}</p>
             </div>
           ))
         }
@@ -127,19 +127,23 @@ const apps = [
             device === 'mac' ? (
               <div class="device mac" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
                 <div class="lid">
-                  {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline aria-hidden="true" /> : <div class="screen" />}
-                  {video && <button class="pop" type="button" aria-label="Pop out video"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5"></rect><rect x="7" y="6.75" width="3" height="2" rx="0.5" fill="currentColor"></rect></svg></button>}
+                  <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline aria-hidden="true" />
+                  <button class="pop" type="button" aria-label="Pop out video"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5"></rect><rect x="7" y="6.75" width="3" height="2" rx="0.5" fill="currentColor"></rect></svg></button>
                 </div>
                 <div class="base" />
               </div>
             ) : (
               <div class="device phone" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0}>
-                {video ? <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline aria-hidden="true" /> : images ? (
+                {video ? (
+                  <>
+                    <video class="screen" src={video} autoplay={i === 0} preload="auto" muted loop playsinline aria-hidden="true" />
+                    <button class="pop" type="button" aria-label="Pop out video"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5"></rect><rect x="7" y="6.75" width="3" height="2" rx="0.5" fill="currentColor"></rect></svg></button>
+                  </>
+                ) : (
                   <div class="screen reel">
-                    {images.map((src, j) => <img src={src} alt="" data-active={j === 0 || undefined} />)}
+                    {images?.map((src, j) => <img src={src} alt="" data-active={j === 0 || undefined} />)}
                   </div>
-                ) : <div class="screen" />}
-                {video && <button class="pop" type="button" aria-label="Pop out video"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="2.75" width="10.5" height="8.5" rx="1.5"></rect><rect x="7" y="6.75" width="3" height="2" rx="0.5" fill="currentColor"></rect></svg></button>}
+                )}
               </div>
             ),
           )
@@ -156,8 +160,8 @@ const apps = [
 
 <style>
   main {
-    --bar: 32px;
-    --dots: 48px;
+    --bar: var(--block);
+    --dots: var(--group);
     display: flex;
     flex-direction: column;
     gap: var(--block);
@@ -182,12 +186,8 @@ const apps = [
     place-items: center;
     width: var(--bar);
     height: var(--bar);
-    padding: 0;
-    border: 0;
     border-radius: 8px;
-    background: none;
     color: var(--muted);
-    cursor: pointer;
     transition:
       color var(--fast),
       background var(--fast);
@@ -214,11 +214,8 @@ const apps = [
     position: relative;
     width: 6px;
     height: 6px;
-    padding: 0;
-    border: 0;
     border-radius: 50%;
     background: var(--muted);
-    cursor: pointer;
     transition:
       width var(--slow) var(--ease-out),
       height var(--slow) var(--ease-out),
@@ -227,14 +224,14 @@ const apps = [
   .dot::before {
     content: "";
     position: absolute;
-    inset: -8px;
+    inset: calc(var(--snug) * -1);
   }
   .dot[aria-current] {
     width: 10px;
     height: 10px;
     background: var(--fg);
   }
-  .dot:hover {
+  .dot:not([aria-current]):hover {
     background: var(--muted-hover);
   }
   .step {
@@ -243,11 +240,7 @@ const apps = [
     width: 24px;
     height: 24px;
     margin-inline: var(--tight);
-    padding: 0;
-    border: 0;
-    background: none;
     color: var(--muted);
-    cursor: pointer;
     transition:
       color var(--fast),
       opacity var(--fast);
@@ -318,10 +311,10 @@ const apps = [
     pointer-events: none;
   }
   [data-pos="before"] {
-    translate: -16px 0;
+    translate: calc(var(--gutter) * -1) 0;
   }
   [data-pos="after"] {
-    translate: 16px 0;
+    translate: var(--gutter) 0;
   }
 
   .title {
@@ -365,13 +358,8 @@ const apps = [
     display: flex;
     align-items: center;
     gap: var(--tight);
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
     line-height: 24px;
     color: var(--muted);
-    cursor: pointer;
     opacity: 0;
     visibility: hidden;
     transition:
@@ -388,7 +376,7 @@ const apps = [
   }
 
   main[data-placed] .apps {
-    transform: translateY(calc(24px - var(--bar) - var(--travel)));
+    transform: translateY(calc(var(--gap) - var(--bar) - var(--travel)));
   }
   main[data-placed] .showcase {
     transform: translateY(calc(-1 * var(--bar) - var(--travel)));
@@ -499,13 +487,6 @@ const apps = [
     aspect-ratio: 16 / 10;
     border-radius: calc(var(--w) * 0.0125);
   }
-  div.screen:empty {
-    background: repeating-linear-gradient(
-      -45deg,
-      light-dark(#ececf0, #1c1c1f) 0 14px,
-      light-dark(#e3e3e8, #232327) 14px 28px
-    );
-  }
   .phone .screen {
     aspect-ratio: 600 / 1304;
     object-fit: cover;
@@ -524,12 +505,9 @@ const apps = [
     place-items: center;
     width: var(--block);
     height: var(--block);
-    padding: 0;
-    border: 0;
     border-radius: 8px;
     background: rgb(0 0 0 / 0.5);
     color: #fff;
-    cursor: pointer;
     transition:
       opacity var(--fast),
       background var(--fast);
@@ -571,7 +549,7 @@ const apps = [
   .fold > div {
     min-height: 0;
     overflow: clip;
-    overflow-clip-margin: 8px;
+    overflow-clip-margin: var(--snug);
   }
   .fold[inert] {
     grid-template-rows: 0fr;
@@ -598,11 +576,7 @@ const apps = [
 
   .logo {
     margin-bottom: var(--tight);
-    padding: 0;
-    border: 0;
     border-radius: 8px;
-    background: none;
-    cursor: pointer;
     box-shadow:
       0 0 0 1px var(--hairline),
       0 2px 4px -2px rgb(0 0 0 / 0.16);
@@ -664,9 +638,6 @@ const apps = [
     list-style: none;
     color: var(--muted);
   }
-  .rest .changes {
-    margin-top: var(--tight);
-  }
   .rest {
     margin-top: calc(var(--tight) * -1);
   }
@@ -690,12 +661,8 @@ const apps = [
     display: inline-flex;
     align-items: center;
     gap: var(--tight);
-    padding: 0;
-    border: 0;
-    background: none;
     font: 500 var(--text-sm) / var(--leading) var(--font);
     color: var(--muted);
-    cursor: pointer;
     transition: color var(--fast);
   }
   .more {
@@ -756,6 +723,11 @@ const apps = [
     }
     .dot {
       transition: background var(--fast);
+    }
+    .release:hover .logo,
+    .logo:focus-visible {
+      rotate: none;
+      translate: none;
     }
   }
 </style>

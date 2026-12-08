@@ -15,7 +15,7 @@ const listItem = (text: string) => Object.assign(document.createElement('li'), {
 
 const load = (): Promise<Release[]> =>
   fetch(FEED)
-    .then((response) => response.json())
+    .then((response) => (response.ok ? response.json() : Promise.reject(response)))
     .catch(() => {
       feed = undefined;
       return [];
@@ -95,6 +95,7 @@ eachPage(() => {
     older.addEventListener('click', () => {
       for (const item of items) item.inert = false;
       veil.inert = true;
+      items[FIRST]?.querySelector<HTMLElement>('.logo')?.focus({ preventScroll: true });
     });
   };
 
@@ -154,7 +155,7 @@ eachPage(() => {
     }
     for (const [i, video] of videos.entries()) {
       if (!video || video === document.pictureInPictureElement) continue;
-      if (i !== open) {
+      if (i !== open || reduce.matches) {
         video.pause();
         continue;
       }
@@ -167,18 +168,20 @@ eachPage(() => {
     clearTimeout(rewind);
     if (next === open || next < -1 || next >= names.length) return;
     const was = open;
+    const focused = document.activeElement;
     open = next;
 
     main.toggleAttribute('data-open', open >= 0);
     toList.ariaPressed = String(open < 0);
     toApps.ariaPressed = String(open >= 0);
     dots.forEach((dot, i) => {
-      dot.toggleAttribute('aria-current', i === open);
+      dot.ariaCurrent = i === open ? 'true' : null;
       dot.ariaLabel = i === open ? 'Show changelog' : `Show ${names[i]}`;
     });
     left.disabled = open <= 0;
     right.disabled = open >= names.length - 1;
     place();
+    if (focused?.matches(':disabled, [inert] *')) dots[open]?.focus({ preventScroll: true });
     if (was >= 0 && open >= 0) return;
 
     const leaving = open < 0 ? showcase : changelog;
@@ -255,7 +258,7 @@ eachPage(() => {
     video.addEventListener(
       'leavepictureinpicture',
       () => {
-        if (videos.indexOf(video) === open) video.play().catch(() => {});
+        if (videos.indexOf(video) === open && !reduce.matches) video.play().catch(() => {});
         else video.pause();
       },
       { signal },

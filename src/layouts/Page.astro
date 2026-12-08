@@ -46,6 +46,10 @@ const time = updated
     <meta property="og:title" content="Alex Whalen" />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
+    <meta property="og:image" content="https://awln.dev/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={regular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={medium} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://changelog.awln.dev" crossorigin />
@@ -104,7 +108,6 @@ const time = updated
       import '../scripts/signature';
       import '../scripts/theme';
       import '../scripts/folio';
-      import '../scripts/zoom';
     </script>
   </body>
 </html>
@@ -147,7 +150,7 @@ const time = updated
     height: 8px;
     border-radius: 50%;
     background: var(--online);
-    box-shadow: 0 0 0 2px var(--bg);
+    box-shadow: 0 0 0 var(--stroke) var(--bg);
   }
   .bar:has(:global(.clock[data-online])) .badge {
     display: block;
@@ -206,13 +209,6 @@ const time = updated
   }
   footer a:hover {
     color: var(--muted-hover);
-  }
-  .top {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    cursor: pointer;
   }
   .sprite {
     position: fixed;

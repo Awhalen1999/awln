@@ -34,16 +34,7 @@
   .clock:not([data-ready]) {
     visibility: hidden;
   }
-  .trigger,
-  .card {
-    font: inherit;
-    cursor: pointer;
-  }
-
   .trigger {
-    padding: 0;
-    border: 0;
-    background: none;
     display: flex;
     align-items: center;
     gap: var(--snug);
@@ -56,11 +47,10 @@
 
   .card {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + var(--snug));
     right: 0;
     z-index: 30;
     padding: var(--gap);
-    border: 0;
     color: var(--fg);
     opacity: 0;
     visibility: hidden;
@@ -70,7 +60,7 @@
   }
   .clock[data-open] .card {
     opacity: 1;
-    visibility: visible;
+    visibility: inherit;
   }
   .face {
     display: grid;
