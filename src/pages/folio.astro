@@ -14,6 +14,7 @@ const apps = [
     name: 'Cod',
     device: 'mac',
     line: 'Every database client I tried was either cluttered or kept pushing upgrades. I wanted a clean native one that also lets my agents work with my databases safely.',
+    video: '/videos/cod-demo.mp4',
   },
   {
     id: 'kaboodle',
@@ -33,6 +34,8 @@ const apps = [
     id: 'red-thread',
     name: 'Red Thread',
     device: 'phone',
+    line: 'Goal trackers only work if you remember to open them. I wanted one you set up once that tracks itself through Health, Screen Time and location, with widgets for anything it can’t see.',
+    image: '/images/red-thread-screen.webp',
   },
 ];
 ---
@@ -106,7 +109,7 @@ const apps = [
       </div>
       <div class="stage">
         {
-          apps.map(({ id, device, video }, i) =>
+          apps.map(({ id, device, video, image }, i) =>
             device === 'mac' ? (
               <div class="device mac" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
                 <div class="lid">
@@ -116,7 +119,7 @@ const apps = [
               </div>
             ) : (
               <div class="device phone" data-app={id} data-pos={i ? 'after' : 'current'} inert={i > 0} aria-hidden="true">
-                {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : <div class="screen" />}
+                {video ? <video class="screen" src={video} autoplay muted loop playsinline /> : image ? <img class="screen" src={image} alt="" /> : <div class="screen" />}
               </div>
             ),
           )
@@ -478,6 +481,8 @@ const apps = [
     width: 100%;
     aspect-ratio: 16 / 10;
     border-radius: calc(var(--w) * 0.0125);
+  }
+  div.screen {
     background: repeating-linear-gradient(
       -45deg,
       light-dark(#ececf0, #1c1c1f) 0 14px,
@@ -486,6 +491,7 @@ const apps = [
   }
   .phone .screen {
     aspect-ratio: 600 / 1304;
+    object-fit: cover;
     border-radius: calc(var(--w) * 0.147);
   }
 

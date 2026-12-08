@@ -3,7 +3,7 @@ import Page from '../layouts/Page.astro';
 
 const email = 'awhalendev@gmail.com';
 const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
-const friends: { name: string; url: string; icon?: string; emoji?: boolean; preview?: string }[] = [
+const friends: { name: string; url: string; icon: string; emoji?: boolean; preview: string }[] = [
   {
     name: 'Marco',
     url: 'https://delrizzo.dev',
@@ -58,11 +58,12 @@ const friends: { name: string; url: string; icon?: string; emoji?: boolean; prev
       The best way to reach me is email, at <a class="email" href={`mailto:${email}`} data-copy={email}>{email}<span class="tick" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7.5 2.5 2.5L11 4.5"></path></svg></span><span role="status"></span></a>. I’m also on <a class="x" href="https://x.com/awln_post" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>, <a href={linkedin} target="_blank">LinkedIn</a>, and <a href="https://github.com/Awhalen1999" target="_blank">GitHub</a>.
     </p>
     <p class="note enter" style="--i: 1">
-      P.S. Check out some of my friends too, they make cool stuff: {
-        friends.map(({ name, url, icon, emoji, preview }, i) => (
-          <>{i > 0 && (i === friends.length - 1 ? ' and ' : ', ')}<a href={url} target="_blank" data-preview={preview}>{icon && <img class:list={['icon', { emoji }]} src={icon} alt="" />}{name}</a></>
-        ))
-      }.
+      Check out some of my friends too
+      <span class="faces">
+        {friends.map(({ name, url, icon, emoji, preview }) => (
+          <a class:list={['face', { emoji }]} href={url} target="_blank" aria-label={name} data-preview={preview}><img src={icon} alt="" /></a>
+        ))}
+      </span>
     </p>
   </main>
 </Page>
@@ -82,21 +83,39 @@ const friends: { name: string; url: string; icon?: string; emoji?: boolean; prev
     color: var(--muted);
     text-wrap: pretty;
   }
-  .note a {
-    white-space: nowrap;
+  .faces {
+    display: inline-flex;
+    margin-left: 0.5em;
+    vertical-align: middle;
   }
-  .icon {
-    display: inline-block;
-    width: 1.3em;
-    height: 1.3em;
-    margin-right: 0.35em;
+  .face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.6em;
+    height: 1.6em;
+    overflow: hidden;
     border-radius: 50%;
-    vertical-align: -0.3em;
-    box-shadow: 0 0 0 1px var(--hairline);
+    background: linear-gradient(var(--tint), var(--tint)) var(--bg);
+    box-shadow: 0 0 0 2.5px var(--bg);
+    transition: translate var(--slow) var(--ease-out);
   }
-  .icon.emoji {
-    border-radius: 0;
-    box-shadow: none;
+  .face + .face {
+    margin-left: -6px;
+  }
+  .face img {
+    width: 100%;
+    height: 100%;
+  }
+  .face.emoji img {
+    width: 72%;
+    height: 72%;
+  }
+  @media (hover: hover) {
+    .face:hover {
+      z-index: 1;
+      translate: 0 -2px;
+    }
   }
 
   .tick {
@@ -147,6 +166,9 @@ const friends: { name: string; url: string; icon?: string; emoji?: boolean; prev
   @media (prefers-reduced-motion: reduce) {
     .tick {
       transition: opacity var(--base);
+    }
+    .face {
+      transition: none;
     }
   }
 </style>
