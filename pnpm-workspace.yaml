@@ -1,0 +1,5 @@
+# pnpm 12 fails the install on unapproved build scripts (ERR_PNPM_IGNORED_BUILDS)
+allowBuilds:
+  esbuild: true
+  workerd: true
+  core-js: false # postinstall is only a donation message
