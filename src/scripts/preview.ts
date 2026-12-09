@@ -116,7 +116,7 @@ eachPage(() => {
       load(link);
       pointerX = event.clientX;
       pointerY = event.clientY;
-      timer = setTimeout(() => open(link, pointerX, pointerY), INTENT);
+      timer = window.setTimeout(() => open(link, pointerX, pointerY), INTENT);
     });
 
     link.addEventListener('pointermove', (event) => {
