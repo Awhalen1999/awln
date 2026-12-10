@@ -107,7 +107,8 @@ eachPage(() => {
   };
 });
 
-const SWIPE = 40;
+const FLICK = 8;
+const PAUSE = 25;
 
 eachPage(() => {
   const main = document.querySelector<HTMLElement>('main:has(> .apps)');
@@ -265,36 +266,18 @@ eachPage(() => {
     );
   }
 
-  let dx = 0;
-  let dy = 0;
   let last = 0;
-  let held = 0;
-  let holdUntil = 0;
+  let moved = false;
   addEventListener(
     'wheel',
     ({ deltaX: x, deltaY: y, timeStamp: now }) => {
       if (open < 0) return;
-      if (now - last > 200) dx = dy = 0;
+      if (now - last > PAUSE) moved = false;
       last = now;
-      if (Math.abs(y) >= Math.abs(x)) {
-        if (Math.sign(y) !== Math.sign(dy)) dy = 0;
-        dy += y;
-        if (Math.abs(dy) < SWIPE) return;
-        settle(dy > 0);
-        dy = 0;
-        return;
-      }
-      if (Math.sign(x) === held && now < holdUntil) {
-        holdUntil = now + 250;
-        return;
-      }
-      if (Math.sign(x) !== Math.sign(dx)) dx = 0;
-      dx += x;
-      if (Math.abs(dx) < SWIPE) return;
-      step(Math.sign(dx));
-      held = Math.sign(dx);
-      holdUntil = now + 250;
-      dx = 0;
+      if (moved || Math.max(Math.abs(x), Math.abs(y)) < FLICK) return;
+      moved = true;
+      if (Math.abs(x) > Math.abs(y)) step(Math.sign(x));
+      else settle(y > 0);
     },
     { passive: true, signal },
   );
