@@ -138,6 +138,25 @@ p {
   margin: 0;
 }
 
+::selection {
+  background: transparent;
+}
+.highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.highlight span {
+  position: absolute;
+  box-sizing: content-box;
+  margin-left: calc(var(--tight) * -1);
+  padding-inline: var(--tight);
+  border-radius: 6px;
+  background: light-dark(color-mix(in srgb, var(--fg) 14%, var(--bg)), color-mix(in srgb, var(--fg) 22%, var(--bg)));
+}
+
 a {
   color: inherit;
   text-decoration-line: underline;
