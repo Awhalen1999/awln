@@ -140,6 +140,7 @@ p {
 
 ::selection {
   background: transparent;
+  text-shadow: none;
 }
 .highlight {
   position: absolute;
@@ -158,18 +159,38 @@ p {
 }
 
 a {
+  position: relative;
+  z-index: 0;
   color: inherit;
-  text-decoration-line: underline;
-  text-decoration-color: var(--muted);
-  text-decoration-thickness: var(--stroke);
-  text-underline-offset: 3px;
-  transition: text-decoration-color var(--fast);
+  white-space: nowrap;
+  text-decoration: none;
+  text-shadow:
+    0.08em 0 var(--bg),
+    -0.08em 0 var(--bg),
+    0 0.08em var(--bg),
+    0.06em 0.06em var(--bg),
+    -0.06em 0.06em var(--bg);
 }
-a:hover {
-  text-decoration-color: var(--fg);
+a::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: calc(0.276em - 3px - var(--stroke));
+  left: 0;
+  height: var(--stroke);
+  border-radius: var(--stroke);
+  background: var(--muted);
+  transition: background var(--fast);
+}
+a:hover::after {
+  background: var(--fg);
 }
 a[data-underline="none"] {
-  text-decoration: none;
+  text-shadow: none;
+}
+a[data-underline="none"]::after {
+  content: none;
 }
 
 button {

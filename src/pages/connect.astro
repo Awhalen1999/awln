@@ -6,9 +6,9 @@ const linkedin = 'https://www.linkedin.com/in/alex-whalen-0496b227b/';
 const friends: { name: string; url: string; icon: string; emoji?: boolean; preview: string }[] = [
   {
     name: 'Marco',
-    url: 'https://delrizzo.dev',
+    url: 'https://marcodelrizzo.com',
     icon: '/images/delrizzo-icon.webp',
-    preview: '/images/delrizzo-preview.webp',
+    preview: '/images/marcodelrizzo-preview.webp',
   },
   {
     name: 'Ethan',
@@ -61,7 +61,7 @@ const friends: { name: string; url: string; icon: string; emoji?: boolean; previ
       Check out some of my friends too
       <span class="faces">
         {friends.map(({ name, url, icon, emoji, preview }) => (
-          <a class:list={['face', { emoji }]} href={url} target="_blank" aria-label={name} data-preview={preview}><img src={icon} alt="" /></a>
+          <a class:list={['face', { emoji }]} href={url} target="_blank" aria-label={name} data-preview={preview} data-underline="none"><img src={icon} alt="" /></a>
         ))}
       </span>
     </p>
@@ -148,16 +148,6 @@ const friends: { name: string; url: string; icon: string; emoji?: boolean; previ
     white-space: nowrap;
   }
 
-  .x {
-    display: inline-block;
-    padding-bottom: 3px;
-    border-bottom: var(--stroke) solid var(--muted);
-    line-height: 0;
-    transition: border-color var(--fast);
-  }
-  .x:hover {
-    border-color: var(--fg);
-  }
   .x svg {
     height: 0.7em;
     width: auto;
