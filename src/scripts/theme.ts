@@ -71,7 +71,6 @@ if (button && sun) {
     save(mode);
     draw();
   });
-  document.addEventListener('astro:after-swap', draw);
   setInterval(draw, 60_000);
 
   draw();

@@ -53,7 +53,6 @@ if (button) {
     change('Paper');
     button.focus();
   });
-  document.addEventListener('astro:after-swap', draw);
 
   draw();
   button.dataset.ready = '';

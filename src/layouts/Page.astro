@@ -65,6 +65,10 @@ const time = updated
       const day = hour >= DAY.from && hour < DAY.to;
       document.documentElement.dataset.theme = mode === 'light' || (mode !== 'dark' && day) ? 'light' : 'dark';
       document.documentElement.dataset.palette = palette;
+      document.addEventListener('astro:before-swap', ({ newDocument }) => {
+        const { theme, palette } = document.documentElement.dataset;
+        Object.assign(newDocument.documentElement.dataset, { theme, palette });
+      });
     </script>
     <ClientRouter />
   </head>
