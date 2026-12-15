@@ -20,6 +20,7 @@ const save = (name: string) => {
 };
 
 const button = document.querySelector<HTMLButtonElement>('[data-palette-toggle]');
+const reset = document.querySelector<HTMLButtonElement>('[data-palette-reset]');
 
 if (button) {
   let palette = load();
@@ -30,9 +31,8 @@ if (button) {
     button.setAttribute('aria-label', `Colours: ${palette}. Pick new ones at random`);
   };
 
-  button.addEventListener('click', () => {
-    const others = PALETTES.filter((name) => name.toLowerCase() !== document.documentElement.dataset.palette);
-    palette = others[Math.floor(Math.random() * others.length)] ?? 'Paper';
+  const change = (to: string) => {
+    palette = to;
     save(palette);
     const shut = button.hasAttribute('data-shut');
     button.dataset.nod = '';
@@ -43,6 +43,15 @@ if (button) {
       window.setTimeout(() => delete button.dataset.nod, FAST + 200),
       window.setTimeout(() => delete button.dataset.shut, FAST + 440),
     ];
+  };
+
+  button.addEventListener('click', () => {
+    const others = PALETTES.filter((name) => name.toLowerCase() !== document.documentElement.dataset.palette);
+    change(others[Math.floor(Math.random() * others.length)] ?? 'Paper');
+  });
+  reset?.addEventListener('click', () => {
+    change('Paper');
+    button.focus();
   });
   document.addEventListener('astro:after-swap', draw);
 

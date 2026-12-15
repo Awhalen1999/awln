@@ -1,7 +1,7 @@
 import { eachPage } from './site';
 
 const INTENT = 50;
-const HOLD = 1500;
+const HOLD = 1000;
 const FOLLOW = 20;
 const LEAN = 0.002;
 const MAX_LEAN = 2.5;
