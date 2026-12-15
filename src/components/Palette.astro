@@ -20,10 +20,13 @@
 </span>
 
 <style>
-  .palette {
+  .palette,
+  .reset {
     padding: 10px;
     margin: -10px;
     color: var(--muted);
+  }
+  .palette {
     transition: color var(--fast);
   }
   .switch:has(.palette:not([data-ready])) {
@@ -41,21 +44,20 @@
   }
   .reset {
     display: flex;
-    width: 20px;
-    padding-block: 10px;
-    margin-block: -10px;
+    width: 40px;
     overflow: hidden;
-    color: var(--muted);
     transition:
       width var(--base) var(--ease-out),
-      margin-right var(--base) var(--ease-out),
+      padding var(--base) var(--ease-out),
+      margin var(--base) var(--ease-out),
       opacity var(--base),
       visibility var(--base),
       color var(--fast);
   }
   :global(:root[data-palette='paper']) .reset {
     width: 0;
-    margin-right: calc(var(--gutter) * -1);
+    padding-inline: 0;
+    margin-inline: 0 calc(var(--gutter) * -1);
     opacity: 0;
     visibility: hidden;
   }
