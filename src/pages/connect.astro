@@ -96,7 +96,7 @@ const friends: { name: string; url: string; icon: string; emoji?: boolean; previ
     height: 1.6em;
     overflow: hidden;
     border-radius: 50%;
-    background: light-dark(#fff, #000);
+    background: light-dark(color-mix(in srgb, var(--fg) 14%, var(--bg)), color-mix(in srgb, var(--fg) 22%, var(--bg)));
     box-shadow: 0 0 0 var(--stroke) var(--bg);
     transition: translate var(--slow) var(--ease-out);
   }

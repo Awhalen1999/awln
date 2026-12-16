@@ -142,6 +142,7 @@ eachPage(() => {
   const settle = (to: boolean) => {
     if (open < 0 || to === placed) return;
     clearTimeout(rewind);
+    getSelection()?.removeAllRanges();
     placed = to;
     measure();
     main.toggleAttribute('data-placed', placed);
@@ -168,6 +169,7 @@ eachPage(() => {
   const go = (next: number) => {
     clearTimeout(rewind);
     if (next === open || next < -1 || next >= names.length) return;
+    getSelection()?.removeAllRanges();
     const was = open;
     const focused = document.activeElement;
     open = next;
