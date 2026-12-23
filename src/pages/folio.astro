@@ -95,10 +95,13 @@ const apps = [
                 <span></span>
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 4 2.5 2.5L7.5 4"></path></svg>
               </button>
+              <div class="photos"><button class="photo" type="button"><img alt="" loading="lazy" /></button></div>
             </article>
           </div>
         </li>
       </template>
+
+      <dialog class="viewer" aria-label="Photo"><img alt="" /><p></p></dialog>
     </section>
 
     <section class="showcase enter" aria-label="Apps">
@@ -677,6 +680,73 @@ const apps = [
   .more:hover,
   .older:hover {
     color: var(--muted-hover);
+  }
+
+  .photos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--snug);
+    min-height: 64px;
+    margin-top: var(--snug);
+  }
+  .photo {
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
+  .photo img {
+    display: block;
+    max-width: 88px;
+    max-height: 88px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  .viewer {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: var(--gap) var(--gutter);
+    border: 0;
+    outline: none;
+    background: var(--bg);
+    color: var(--muted);
+    cursor: zoom-out;
+  }
+  .viewer[open] {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--gutter);
+  }
+  .viewer img {
+    display: block;
+    max-width: min(780px, 100%);
+    max-height: calc(100dvh - var(--page));
+    border-radius: 12px;
+    filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.22));
+  }
+  .viewer p {
+    max-width: var(--col);
+    text-align: center;
+    text-wrap: balance;
+  }
+  :global(html:has(.viewer[open])) {
+    overflow: hidden;
+  }
+  :global(::view-transition-group(photo)) {
+    animation-duration: var(--slow);
+    animation-timing-function: var(--ease-out);
+  }
+  :global(::view-transition-image-pair(photo)) {
+    overflow: clip;
+    border-radius: 6px;
+  }
+  :global(::view-transition-old(photo)),
+  :global(::view-transition-new(photo)) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .veil {

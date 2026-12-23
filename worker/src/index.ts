@@ -1,4 +1,4 @@
-type Release = { app: string; version: string; date: string; notes: string };
+type Release = { app: string; version: string; date: string; notes: string; pictures?: string[] };
 
 interface Env {
   ASC_ISSUER_ID: string;
@@ -55,8 +55,11 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 async function feed({ app, name, url }: (typeof FEEDS)[number]): Promise<Release[]> {
-  const list = await (await get(url)).json<{ version: string; date: string; notes: string }[]>();
-  return list.map(({ version, date, notes }) => release(app, version, date, withoutTitle(notes, `${name} ${version}`)));
+  const list = await (await get(url)).json<(Omit<Release, 'app'> & { picture?: string })[]>();
+  return list.map(({ version, date, notes, picture, pictures = [] }) => ({
+    ...release(app, version, date, withoutTitle(notes, `${name} ${version}`)),
+    pictures: [picture ?? [], pictures].flat().map((path) => new URL(path, url).href),
+  }));
 }
 
 type Versions = {

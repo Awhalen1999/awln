@@ -4,7 +4,7 @@ const FEED = 'https://changelog.awln.dev';
 const FIRST = 6;
 const SHOWN = 3;
 
-type Release = { app: string; version: string; date: string; notes: string };
+type Release = { app: string; version: string; date: string; notes: string; pictures?: string[] };
 
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Date(date).toLocaleDateString('en-US', { ...options, timeZone: 'UTC' });
@@ -28,7 +28,10 @@ eachPage(() => {
   const template = changelog?.querySelector('template')?.content.firstElementChild;
   const veil = changelog?.querySelector<HTMLElement>('.veil');
   const older = veil?.querySelector('button');
-  if (!changelog || !list || !template || !veil || !older) return;
+  const viewer = changelog?.querySelector('dialog');
+  const large = viewer?.querySelector('img');
+  const caption = viewer?.querySelector('p');
+  if (!changelog || !list || !template || !veil || !older || !viewer || !large || !caption) return;
 
   const names = new Map(
     [...document.querySelectorAll<HTMLElement>('.showcase .title[data-app]')].map((title) => [
@@ -38,7 +41,32 @@ eachPage(() => {
   );
   let items: HTMLElement[] = [];
 
-  const release = ({ app, version, date, notes }: Release, i: number) => {
+  // The photo grows out of its place in the list, and goes back to it.
+  const morph = (from: HTMLElement, to: HTMLElement, change: () => void) => {
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+    from.style.viewTransitionName = 'photo';
+    const transition = document.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      change();
+      to.style.viewTransitionName = 'photo';
+    });
+    // A transition cut short by the next one rejects; there is nothing to do about it.
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => {
+      to.style.viewTransitionName = '';
+    });
+  };
+  let opened: HTMLElement | undefined;
+  const shut = () => {
+    if (opened && viewer.open) morph(large, opened, () => viewer.close());
+  };
+  viewer.addEventListener('click', shut);
+  viewer.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    shut();
+  });
+
+  const release = ({ app, version, date, notes, pictures = [] }: Release, i: number) => {
     const item = template.cloneNode(true) as HTMLElement;
     const find = <T extends HTMLElement>(selector: string) => item.querySelector(selector) as T;
     const name = names.get(app) as HTMLElement;
@@ -82,6 +110,30 @@ eachPage(() => {
     } else {
       rest.remove();
       more.remove();
+    }
+
+    const photos = find('.photos');
+    const photo = find('.photo');
+    photo.remove();
+    if (!pictures.length) photos.remove();
+    for (const src of pictures) {
+      const button = photo.cloneNode(true) as HTMLElement;
+      const image = button.firstElementChild as HTMLImageElement;
+      button.ariaLabel = `Open photo of ${title} ${version}`;
+      image.src = src;
+      image.addEventListener('error', () => {
+        button.remove();
+        if (!photos.childElementCount) photos.remove();
+      });
+      button.addEventListener('click', async () => {
+        opened = button;
+        large.src = src;
+        large.alt = `${title} ${version}`;
+        caption.textContent = lead;
+        await large.decode().catch(() => {});
+        morph(button, large, () => viewer.showModal());
+      });
+      photos.append(button);
     }
     return item;
   };
