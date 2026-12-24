@@ -698,15 +698,12 @@ const apps = [
     margin-top: var(--snug);
   }
   .photo {
-    border-radius: 6px;
     cursor: zoom-in;
   }
   .photo img {
     display: block;
     max-width: 88px;
     max-height: 88px;
-    border-radius: inherit;
-    box-shadow: 0 0 0 1px var(--hairline);
   }
   .viewer {
     width: 100%;
@@ -727,7 +724,6 @@ const apps = [
     display: block;
     max-width: min(780px, 100%);
     max-height: calc(100dvh - var(--page));
-    border-radius: 12px;
     filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.22));
   }
   :global(html:has(.viewer[open])) {
@@ -739,7 +735,6 @@ const apps = [
   }
   :global(::view-transition-image-pair(photo)) {
     overflow: clip;
-    border-radius: 6px;
   }
   :global(::view-transition-old(photo)),
   :global(::view-transition-new(photo)) {
