@@ -12,6 +12,7 @@ interface Env {
 const FEEDS = [
   { app: 'koi', name: 'Koi', url: 'https://update.koi.surf/changelog.json' },
   { app: 'mergemole', name: 'MergeMole', url: 'https://downloads.mergemole.app/changelog.json' },
+  { app: 'urchin', name: 'Urchin', url: 'https://update.urchin.awln.dev/changelog.json' },
 ];
 
 const STORE = [
