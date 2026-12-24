@@ -30,8 +30,7 @@ eachPage(() => {
   const older = veil?.querySelector('button');
   const viewer = changelog?.querySelector('dialog');
   const large = viewer?.querySelector('img');
-  const caption = viewer?.querySelector('p');
-  if (!changelog || !list || !template || !veil || !older || !viewer || !large || !caption) return;
+  if (!changelog || !list || !template || !veil || !older || !viewer || !large) return;
 
   const names = new Map(
     [...document.querySelectorAll<HTMLElement>('.showcase .title[data-app]')].map((title) => [
@@ -129,7 +128,6 @@ eachPage(() => {
         opened = button;
         large.src = src;
         large.alt = `${title} ${version}`;
-        caption.textContent = lead;
         await large.decode().catch(() => {});
         morph(button, large, () => viewer.showModal());
       });

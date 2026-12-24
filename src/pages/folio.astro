@@ -101,7 +101,7 @@ const apps = [
         </li>
       </template>
 
-      <dialog class="viewer" aria-label="Photo"><img alt="" /><p></p></dialog>
+      <dialog class="viewer" aria-label="Photo"><img alt="" /></dialog>
     </section>
 
     <section class="showcase enter" aria-label="Apps">
@@ -710,14 +710,11 @@ const apps = [
     border: 0;
     outline: none;
     background: var(--bg);
-    color: var(--muted);
     cursor: zoom-out;
   }
   .viewer[open] {
     display: grid;
     place-content: center;
-    justify-items: center;
-    gap: var(--gutter);
   }
   .viewer img {
     display: block;
@@ -725,11 +722,6 @@ const apps = [
     max-height: calc(100dvh - var(--page));
     border-radius: 12px;
     filter: drop-shadow(0 24px 40px rgb(0 0 0 / 0.22));
-  }
-  .viewer p {
-    max-width: var(--col);
-    text-align: center;
-    text-wrap: balance;
   }
   :global(html:has(.viewer[open])) {
     overflow: hidden;
